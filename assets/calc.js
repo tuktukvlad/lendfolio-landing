@@ -231,7 +231,8 @@ function strategyInsight(profileKey, { result, plan }) {
 function renderValues(inputs) {
   values.budget.textContent = money(inputs.budget) + " BYN";
   values.portfolio.textContent = money(inputs.portfolio) + " BYN";
-  values.contracts.textContent = String(inputs.contracts);
+  values.contracts.textContent =
+    inputs.contracts + " · ~" + money(Math.round(inputs.portfolio / inputs.contracts)) + " BYN/займ";
   values.termDays.textContent = inputs.termDays + " дн.";
   values.rate.textContent = dailyRate(inputs.dailyRate) + "%";
   values.problemShare.textContent = wholePercent(inputs.problemShare) + "%";
@@ -349,7 +350,9 @@ function renderPortfolio({ result, plan }) {
     strong(money(result.problemPrincipal) + " BYN"),
     " постоянно лежат в претензиях и ОПИ и тормозят оборот. При ",
     strong(String(plan.loans)),
-    " " + plural(plan.loans, CONTRACTS_PREPOSITIONAL) + " один невозврат бьёт на ",
+    " " + plural(plan.loans, CONTRACTS_PREPOSITIONAL) + " (средний чек ",
+    strong("~" + money(plan.check) + " BYN"),
+    ") один невозврат бьёт на ",
     strong(singleDefault(plan.loans)),
     " портфеля."
   ]);
