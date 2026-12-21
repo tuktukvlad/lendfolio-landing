@@ -1,0 +1,1329 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LendFolio — Единый сервис учёта и аналитики портфеля частных займов</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgZmlsbD0ibm9uZSI+CiAgPHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTUiIGZpbGw9IiMxNDE0MTMiLz4KICA8cGF0aCBkPSJNMTYgMTZIMjQuNVY0MS41SDQwVjQ5SDE2VjE2WiIgZmlsbD0iI0ZBRkFGQSIvPgogIDxwYXRoIGQ9Ik0zMS41IDI4LjVINDUuNVYzNS41SDMxLjVWMjguNVoiIGZpbGw9IiNGQUZBRkEiLz4KICA8cmVjdCB4PSIzMS41IiB5PSIxNiIgd2lkdGg9IjE3LjUiIGhlaWdodD0iNy41IiByeD0iMS41IiBmaWxsPSIjMjJDNTVFIi8+Cjwvc3ZnPg==" />
+  <link rel="alternate icon" href="assets/favicon.ico" />
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png" />
+  <style>
+    :root {
+      --bg: #fafaf8;
+      --surface: #ffffff;
+      --surface-soft: #f4f4f0;
+      --ink: #141413;
+      --ink-muted: #575652;
+      --ink-subtle: #85837c;
+      --border: #e4e3dc;
+      --border-strong: #cfcdc3;
+      --accent: #18181b;
+      --accent-soft: #eef2ee;
+      --green: #166534;
+      --green-bg: #ecfdf3;
+      --amber: #92400e;
+      --amber-bg: #fffbeb;
+      --red: #991b1b;
+      --red-bg: #fef2f2;
+      --blue: #1e40af;
+      --blue-bg: #eff6ff;
+      --radius: 12px;
+      --radius-sm: 8px;
+      --max-w: 1080px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    .container {
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(250, 250, 248, 0.9);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 64px;
+      gap: 24px;
+    }
+
+    .logo {
+      font-weight: 700;
+      font-size: 18px;
+      letter-spacing: -0.03em;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .logo-mark {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      background: var(--ink);
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 28px;
+      font-size: 14px;
+      color: var(--ink-muted);
+    }
+
+    .nav-links a:hover { color: var(--ink); }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: var(--radius-sm);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      border: 1px solid transparent;
+    }
+
+    .btn-primary {
+      background: var(--ink);
+      color: #fff;
+    }
+
+    .btn-primary:hover { background: #2c2c2a; }
+
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--ink);
+      border-color: var(--border-strong);
+    }
+
+    .btn-secondary:hover { background: var(--surface-soft); }
+
+    .btn-lg {
+      padding: 14px 24px;
+      font-size: 15px;
+    }
+
+    /* Sections */
+    section {
+      padding: 84px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .eyebrow {
+      display: inline-block;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 18px;
+    }
+
+    h1 {
+      font-size: clamp(32px, 4.4vw, 48px);
+      line-height: 1.1;
+      letter-spacing: -0.03em;
+      font-weight: 700;
+      max-width: 780px;
+      margin-bottom: 20px;
+    }
+
+    h2 {
+      font-size: clamp(24px, 3vw, 34px);
+      line-height: 1.18;
+      letter-spacing: -0.025em;
+      font-weight: 700;
+      margin-bottom: 14px;
+    }
+
+    h3 {
+      font-size: 18px;
+      line-height: 1.3;
+      letter-spacing: -0.015em;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    .lead {
+      font-size: 18px;
+      color: var(--ink-muted);
+      max-width: 700px;
+      margin-bottom: 20px;
+    }
+
+    .section-sub {
+      font-size: 16px;
+      color: var(--ink-muted);
+      max-width: 680px;
+      margin-bottom: 36px;
+    }
+
+    /* Hero */
+    .hero {
+      padding: 72px 0 84px;
+    }
+
+    .trust-pill {
+      display: inline-flex;
+      align-items: flex-start;
+      gap: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--ink);
+      border-radius: var(--radius-sm);
+      padding: 12px 16px;
+      font-size: 14px;
+      color: var(--ink-muted);
+      max-width: 680px;
+      margin-bottom: 28px;
+    }
+
+    .hero-cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 12px;
+    }
+
+    .cta-note {
+      font-size: 13px;
+      color: var(--ink-subtle);
+      margin-bottom: 44px;
+    }
+
+    /* Schematic Wireframe Base */
+    .wireframe-window {
+      background: var(--surface);
+      border: 1.5px solid var(--border-strong);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: 0 12px 32px rgba(20, 20, 19, 0.05);
+    }
+
+    .wireframe-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 16px;
+      background: var(--surface-soft);
+      border-bottom: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--ink-subtle);
+    }
+
+    .wf-dots {
+      display: flex;
+      gap: 6px;
+    }
+
+    .wf-dots span {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+    }
+
+    .wf-tag {
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink-muted);
+    }
+
+    .wireframe-body {
+      padding: 20px;
+    }
+
+    .wf-kpis {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    .wf-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 14px 16px;
+      background: var(--bg);
+    }
+
+    .wf-label {
+      font-size: 12px;
+      color: var(--ink-subtle);
+      margin-bottom: 4px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .wf-val {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .wf-meta {
+      font-size: 12px;
+      color: var(--ink-muted);
+      margin-top: 4px;
+    }
+
+    .wf-grid-2 {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 14px;
+    }
+
+    .wf-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 0;
+      border-bottom: 1px dashed var(--border);
+      font-size: 13px;
+    }
+
+    .wf-row:last-child { border-bottom: none; padding-bottom: 0; }
+
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 6px;
+      border: 1px solid transparent;
+    }
+
+    .badge-green { background: var(--green-bg); color: var(--green); border-color: #bbf7d0; }
+    .badge-amber { background: var(--amber-bg); color: var(--amber); border-color: #fde68a; }
+    .badge-red { background: var(--red-bg); color: var(--red); border-color: #fecaca; }
+    .badge-blue { background: var(--blue-bg); color: var(--blue); border-color: #bfdbfe; }
+    .badge-neutral { background: var(--surface-soft); color: var(--ink-muted); border-color: var(--border); }
+
+    .bar-track {
+      height: 6px;
+      background: var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 6px;
+    }
+
+    .bar-fill {
+      height: 100%;
+      background: var(--ink);
+      border-radius: 999px;
+    }
+
+    .hero-chips {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 18px;
+      font-size: 13px;
+      color: var(--ink-muted);
+    }
+
+    .hero-chip {
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-weight: 500;
+      color: var(--ink);
+    }
+
+    /* Steps 01-03 */
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+    }
+
+    .step-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .mini-scheme {
+      background: var(--bg);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 14px;
+      margin-bottom: 18px;
+      min-height: 144px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 8px;
+      font-size: 12px;
+    }
+
+    .step-num {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink-subtle);
+      margin-bottom: 6px;
+    }
+
+    .step-card p {
+      font-size: 14px;
+      color: var(--ink-muted);
+    }
+
+    .source-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .source-pill {
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      font-size: 11px;
+      font-weight: 500;
+    }
+
+    .scheme-arrow {
+      text-align: center;
+      color: var(--ink-subtle);
+      font-size: 13px;
+      line-height: 1;
+    }
+
+    .scheme-box {
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      padding: 8px 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .segmented-mini {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 2px;
+      font-size: 11px;
+      text-align: center;
+    }
+
+    .segmented-mini .active {
+      background: var(--surface);
+      border-radius: 4px;
+      font-weight: 600;
+      padding: 4px;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.06);
+    }
+
+    .segmented-mini .inactive {
+      color: var(--ink-subtle);
+      padding: 4px;
+    }
+
+    /* Anatomy 1-6 */
+    .anatomy-layout {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 32px;
+      align-items: start;
+    }
+
+    .anatomy-canvas {
+      background: var(--surface);
+      border: 1.5px solid var(--border-strong);
+      border-radius: var(--radius);
+      padding: 18px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .anatomy-block {
+      position: relative;
+      background: var(--bg);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 14px;
+    }
+
+    .anatomy-block.wide { grid-column: span 2; }
+
+    .pin {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--ink);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .anatomy-block-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    .anatomy-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .anatomy-item {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .anatomy-item:last-child { border-bottom: none; padding-bottom: 0; }
+
+    .anatomy-item p {
+      font-size: 14px;
+      color: var(--ink-muted);
+      margin-top: 2px;
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      text-align: left;
+    }
+
+    th, td {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    th {
+      background: var(--surface-soft);
+      font-weight: 600;
+      font-size: 13px;
+      color: var(--ink);
+    }
+
+    tr:last-child td { border-bottom: none; }
+
+    .td-muted { color: var(--ink-muted); }
+
+    /* Pricing */
+    .pricing-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+      margin-bottom: 16px;
+    }
+
+    .price-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .price-card.featured {
+      border: 2px solid var(--ink);
+      box-shadow: 0 10px 28px rgba(20, 20, 19, 0.06);
+    }
+
+    .price-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .price-main {
+      font-size: 32px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+    }
+
+    .price-promo {
+      margin-top: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--green);
+      background: var(--green-bg);
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 6px;
+      width: fit-content;
+    }
+
+    .price-limit {
+      margin: 16px 0;
+      padding: 10px 12px;
+      background: var(--surface-soft);
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .price-features {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      font-size: 14px;
+      color: var(--ink-muted);
+      margin-bottom: 24px;
+      flex: 1;
+    }
+
+    .price-features li::before {
+      content: "✓";
+      color: var(--ink);
+      font-weight: 700;
+      margin-right: 8px;
+    }
+
+    .price-features li.off {
+      color: var(--ink-subtle);
+      text-decoration: line-through;
+    }
+
+    .price-features li.off::before {
+      content: "—";
+      color: var(--ink-subtle);
+    }
+
+    .note-box {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 14px 16px;
+      font-size: 13px;
+      color: var(--ink-muted);
+    }
+
+    /* FAQ */
+    .faq-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 48px;
+    }
+
+    details {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 16px 20px;
+    }
+
+    summary {
+      font-weight: 600;
+      font-size: 15px;
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+
+    summary::-webkit-details-marker { display: none; }
+
+    summary::after {
+      content: "+";
+      font-size: 18px;
+      color: var(--ink-subtle);
+      font-weight: 400;
+    }
+
+    details[open] summary::after { content: "−"; }
+
+    details p {
+      margin-top: 12px;
+      font-size: 14px;
+      color: var(--ink-muted);
+      max-width: 780px;
+    }
+
+    /* Final CTA */
+    .final-cta {
+      background: var(--surface);
+      border: 1.5px solid var(--ink);
+      border-radius: var(--radius);
+      padding: 36px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .final-cta p {
+      color: var(--ink-muted);
+      max-width: 640px;
+    }
+
+    footer {
+      padding: 32px 0;
+      font-size: 13px;
+      color: var(--ink-subtle);
+    }
+
+    .footer-inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .footer-links {
+      display: flex;
+      gap: 20px;
+    }
+
+    .footer-links a:hover { color: var(--ink); }
+
+    @media (max-width: 860px) {
+      .nav-links { display: none; }
+      .wf-kpis, .wf-grid-2, .steps-grid, .anatomy-layout, .pricing-grid {
+        grid-template-columns: 1fr;
+      }
+      .anatomy-canvas { grid-template-columns: 1fr; }
+      .anatomy-block.wide { grid-column: span 1; }
+      section { padding: 56px 0; }
+    }
+
+    /* Highlighted LendFolio column in Comparison Table */
+    .compare-table th.col-lf {
+      background: #141413;
+      color: #ffffff;
+      border-left: 2px solid #16a34a;
+    }
+    .compare-table th.col-lf .col-lf-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .compare-table th.col-lf .col-lf-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #22c55e;
+      display: inline-block;
+    }
+    .compare-table td.col-lf {
+      background: #f0fdf4;
+      border-left: 2px solid #86efac;
+      color: var(--ink);
+    }
+    .compare-table tr:hover td.col-lf {
+      background: #dcfce7;
+    }
+    .lf-win {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .lf-check {
+      flex-shrink: 0;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #16a34a;
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 2px;
+    }
+    .lf-win-text strong {
+      display: block;
+      color: #14532d;
+      font-weight: 700;
+      margin-bottom: 2px;
+    }
+    .compare-table td.td-muted {
+      color: #6b6a65;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header>
+    <div class="container nav-inner">
+      <a href="#" class="logo">
+        <span class="logo-mark" style="background:none;width:28px;height:28px;display:inline-flex;">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="28" height="28" fill="none" aria-hidden="true">
+            <rect width="64" height="64" rx="15" fill="#141413"/>
+            <path d="M16 16H24.5V41.5H40V49H16V16Z" fill="#FAFAFA"/>
+            <path d="M31.5 28.5H45.5V35.5H31.5V28.5Z" fill="#FAFAFA"/>
+            <rect x="31.5" y="16" width="17.5" height="7.5" rx="1.5" fill="#22C55E"/>
+          </svg>
+        </span>
+        LendFolio
+      </a>
+      <nav class="nav-links">
+        <a href="#how-it-works">Как работает</a>
+        <a href="#anatomy">Что внутри</a>
+        <a href="#pricing">Тарифы</a>
+        <a href="#faq">Вопросы</a>
+      </nav>
+      <a href="https://tally.so/r/2jkYLM?source=header" target="_blank" rel="noopener" class="btn btn-primary">Ранний доступ</a>
+    </div>
+  </header>
+
+  <!-- Screen 1: Hero -->
+  <section class="hero">
+    <div class="container">
+      <span class="eyebrow">Закрытый кабинет для частных P2P-займодавцев</span>
+      <h1>Единый сервис учёта и аналитики портфеля частных займов</h1>
+      <p class="lead">
+        Все ваши договоры с разных площадок и личные займы в одном независимом кабинете: реальная доходность (XIRR) после просрочек, комиссий и налога, календарь платежей, контроль взыскания и налоговая сводка.
+      </p>
+
+      <div class="trust-pill">
+        <span>🔒</span>
+        <span>Работа идёт только внутри вашего кабинета: логины и пароли от сторонних площадок не нужны, персональные данные заёмщиков не обязательны.</span>
+      </div>
+
+      <div class="hero-cta-row">
+        <a href="https://tally.so/r/2jkYLM?source=hero" target="_blank" rel="noopener" class="btn btn-primary btn-lg">Получить ранний доступ (−50% на 3 мес)</a>
+        <a href="#how-it-works" class="btn btn-secondary btn-lg">Как это работает</a>
+      </div>
+      <p class="cta-note">14 дней бесплатно без привязки карты. Первым участникам скидка 50% на первые 3 месяца (от 12,5 BYN/мес).</p>
+
+      <!-- Schematic Hero Wireframe -->
+      <div class="wireframe-window">
+        <div class="wireframe-bar">
+          <div class="wf-dots"><span></span><span></span><span></span></div>
+          <span>lendfolio.app / portfolio-overview</span>
+          <span class="wf-tag">Схема интерфейса · пример данных</span>
+        </div>
+        <div class="wireframe-body">
+          <div class="wf-kpis">
+            <div class="wf-card">
+              <div class="wf-label"><span>В работе (активный портфель)</span><span class="badge badge-neutral">5 источников</span></div>
+              <div class="wf-val">42 800 BYN</div>
+              <div class="wf-meta">118 активных договоров</div>
+            </div>
+            <div class="wf-card">
+              <div class="wf-label"><span>Реальный XIRR (чистый)</span><span class="badge badge-green">Консервативный</span></div>
+              <div class="wf-val">24,6%</div>
+              <div class="wf-meta">С учётом Recovery Rate: 28,9%</div>
+            </div>
+            <div class="wf-card">
+              <div class="wf-label"><span>Просрочка / взыскание</span><span class="badge badge-amber">Две оси статусов</span></div>
+              <div class="wf-val">14 договоров</div>
+              <div class="wf-meta">6 DPD 1–30 · 5 Суд · 3 ОПИ</div>
+            </div>
+          </div>
+
+          <div class="wf-grid-2">
+            <div class="wf-card">
+              <div class="wf-label"><strong>Календарь поступлений · 7 дней</strong><span>Telegram + Email</span></div>
+              <div class="wf-row">
+                <span><strong>20 дек</strong> · 4 договора (Источники А, Б)</span>
+                <span class="badge badge-green">+1 420 BYN</span>
+              </div>
+              <div class="wf-row">
+                <span><strong>22 дек</strong> · 3 договора (Источник В + личный)</span>
+                <span class="badge badge-green">+980 BYN</span>
+              </div>
+              <div class="wf-row">
+                <span><strong>23 дек</strong> · Договор #L-418 (просрочка)</span>
+                <span class="badge badge-red">DPD 12 · Претензия</span>
+              </div>
+            </div>
+
+            <div class="wf-card">
+              <div class="wf-label"><strong>Разбивка по источникам</strong><span>Фактический XIRR</span></div>
+              <div style="margin-top: 8px; display: flex; flex-direction: column; gap: 10px; font-size: 12px;">
+                <div>
+                  <div style="display:flex; justify-content:space-between;"><span>Площадка #1</span><strong>27,4% · 16 400 BYN</strong></div>
+                  <div class="bar-track"><div class="bar-fill" style="width: 78%;"></div></div>
+                </div>
+                <div>
+                  <div style="display:flex; justify-content:space-between;"><span>Площадка #2</span><strong>23,1% · 12 900 BYN</strong></div>
+                  <div class="bar-track"><div class="bar-fill" style="width: 62%;"></div></div>
+                </div>
+                <div>
+                  <div style="display:flex; justify-content:space-between;"><span>Площадка #3 + личные займы</span><strong>21,8% · 13 500 BYN</strong></div>
+                  <div class="bar-track"><div class="bar-fill" style="width: 54%;"></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-chips">
+        <span class="hero-chip">Все договоры</span>
+        <span>→</span>
+        <span class="hero-chip">Сквозная аналитика</span>
+        <span>→</span>
+        <span class="hero-chip">Контроль и налоги</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Screen 2: How it works (01-03) -->
+  <section id="how-it-works">
+    <div class="container">
+      <h2>Три шага до полной картины по портфелю</h2>
+      <p class="section-sub">Без передачи паролей от площадок и без ручного сведения данных из разных кабинетов.</p>
+
+      <div class="steps-grid">
+        <!-- 01 -->
+        <div class="step-card">
+          <div class="mini-scheme">
+            <div class="source-pills">
+              <span class="source-pill">ЗАЙМись</span>
+              <span class="source-pill">Fakel</span>
+              <span class="source-pill">Капуста</span>
+              <span class="source-pill">MONGO</span>
+              <span class="source-pill">FinKit</span>
+              <span class="source-pill">Личные</span>
+            </div>
+            <div class="scheme-arrow">↓</div>
+            <div class="scheme-box">
+              <span><strong>Единый реестр договоров</strong></span>
+              <span class="badge badge-neutral">ID без ПДн</span>
+            </div>
+          </div>
+          <div class="step-num">01</div>
+          <h3>Сведите портфель в один кабинет</h3>
+          <p>Соберите активные, закрытые и проблемные договоры с ЗАЙМись, Fakel, Капусты, MONGO, FinKit и личных займов в одном месте. Никаких логинов и паролей от площадок: до просрочки договоры можно вести по анонимному ID без ПДн.</p>
+        </div>
+
+        <!-- 02 -->
+        <div class="step-card">
+          <div class="mini-scheme">
+            <div class="segmented-mini">
+              <div class="active">Консервативный XIRR</div>
+              <div class="inactive">Recovery Rate</div>
+            </div>
+            <div class="scheme-box">
+              <span>Чистая доходность</span>
+              <strong style="color: var(--green);">24,6%</strong>
+            </div>
+            <div class="scheme-box">
+              <span>Поступления на 3 месяца</span>
+              <strong>+14 200 BYN</strong>
+            </div>
+          </div>
+          <div class="step-num">02</div>
+          <h3>Оценивайте реальный XIRR и поступления</h3>
+          <p>Сервис считает фактическую доходность с учётом просрочек, комиссий площадок 5–5,5%, потолка пени и налога 13%, а не ставку из оферты. Вы сразу понимаете, какие площадки и рейтинги снижают итоговую доходность и какой бюджет свободен под реинвест.</p>
+        </div>
+
+        <!-- 03 -->
+        <div class="step-card">
+          <div class="mini-scheme">
+            <div class="scheme-box">
+              <span>Договор #L-209</span>
+              <span style="display:flex; gap:4px;">
+                <span class="badge badge-red">DPD 34</span>
+                <span class="badge badge-blue">Суд</span>
+              </span>
+            </div>
+            <div class="scheme-box">
+              <span>Налоговая сводка (год)</span>
+              <span class="badge badge-green">к 31 марта</span>
+            </div>
+          </div>
+          <div class="step-num">03</div>
+          <h3>Держите под контролем суды, ОПИ и налоги</h3>
+          <p>Уведомления в Telegram и на email напоминают о платежах и первых днях просрочки. Финансовый статус не смешивается с претензией, судом и ОПИ, черновики в суд собираются по шаблону, а к 31 марта готова единая налоговая сводка.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Screen 3: Anatomy 1-6 -->
+  <section id="anatomy">
+    <div class="container">
+      <h2>Всё, что нужно для ежедневной работы с десятками и сотнями займов</h2>
+      <p class="section-sub">Кабинет одной площадки показывает только свою часть портфеля. В LendFolio шесть модулей собраны на одном экране, чтобы видеть сквозную картину по всем договорам.</p>
+
+      <div class="anatomy-layout">
+        <!-- Left: Schematic Dashboard Map 1-6 -->
+        <div class="anatomy-canvas">
+          <div class="anatomy-block">
+            <div class="anatomy-block-head"><span class="pin">1</span> Два режима XIRR</div>
+            <div style="font-size:12px; color:var(--ink-muted);">Консервативный: <strong style="color:var(--ink);">24,6%</strong></div>
+            <div style="font-size:12px; color:var(--ink-muted); margin-top:4px;">С Recovery Rate: <strong style="color:var(--green);">28,9%</strong></div>
+          </div>
+
+          <div class="anatomy-block">
+            <div class="anatomy-block-head"><span class="pin">2</span> Источники и перекосы</div>
+            <div style="font-size:12px; color:var(--ink-muted);">Доля топ-1 площадки: <strong>38%</strong></div>
+            <div style="margin-top:6px;"><span class="badge badge-amber">Сигнал: рейтинг C ниже цели</span></div>
+          </div>
+
+          <div class="anatomy-block wide">
+            <div class="anatomy-block-head"><span class="pin">3</span> Календарь платежей и прогноз поступлений (3 мес)</div>
+            <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; font-size:12px;">
+              <div class="scheme-box"><span>Январь</span><strong>+5 100</strong></div>
+              <div class="scheme-box"><span>Февраль</span><strong>+4 850</strong></div>
+              <div class="scheme-box"><span>Март</span><strong>+4 250</strong></div>
+            </div>
+          </div>
+
+          <div class="anatomy-block wide">
+            <div class="anatomy-block-head"><span class="pin">4</span> Две независимые оси статусов</div>
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; font-size:12px;">
+              <span>Финансовая: <span class="badge badge-neutral">Активен</span> → <span class="badge badge-amber">DPD 31–60</span> → <span class="badge badge-red">Дефолт 90+</span></span>
+              <span>Юридическая: <span class="badge badge-blue">Претензия</span> → <span class="badge badge-blue">Суд</span> → <span class="badge badge-blue">ОПИ</span></span>
+            </div>
+          </div>
+
+          <div class="anatomy-block">
+            <div class="anatomy-block-head"><span class="pin">5</span> Пени и шаблоны в суд</div>
+            <div style="font-size:12px; color:var(--ink-muted);">База: тело / проценты / оба · Потолок пени</div>
+            <div style="margin-top:6px;"><span class="badge badge-neutral">Черновик заявления по шаблону</span></div>
+          </div>
+
+          <div class="anatomy-block">
+            <div class="anatomy-block-head"><span class="pin">6</span> Налоговая сводка РБ</div>
+            <div style="font-size:12px; color:var(--ink-muted);">Проценты + пени за год</div>
+            <div style="margin-top:6px;"><span class="badge badge-green">Без вычета комиссии · 13%</span></div>
+          </div>
+        </div>
+
+        <!-- Right: 1-6 Legend -->
+        <div class="anatomy-list">
+          <div class="anatomy-item">
+            <span class="pin">1</span>
+            <div>
+              <strong>Два режима XIRR</strong>
+              <p>Консервативный расчёт и расчёт с учётом Recovery Rate: реальная прибыль после дефолтов, комиссий площадок, лимитов пени и 13% налога.</p>
+            </div>
+          </div>
+          <div class="anatomy-item">
+            <span class="pin">2</span>
+            <div>
+              <strong>Сравнение площадок и подсказки по перекосам</strong>
+              <p>Фактические возвраты по каждому источнику и рейтингу, чтобы видеть, какие сегменты приносят доход, а какие уходят в просрочку.</p>
+            </div>
+          </div>
+          <div class="anatomy-item">
+            <span class="pin">3</span>
+            <div>
+              <strong>Календарь платежей и поступления на 3 месяца</strong>
+              <p>Ближайшие поступления, напоминания в Telegram и на email и расчёт свободного бюджета под реинвест.</p>
+            </div>
+          </div>
+          <div class="anatomy-item">
+            <span class="pin">4</span>
+            <div>
+              <strong>Две независимые оси статусов</strong>
+              <p>Финансовое состояние (DPD, дефолт, списание) ведётся отдельно от юридического этапа (Претензия, Суд, ОПИ).</p>
+            </div>
+          </div>
+          <div class="anatomy-item">
+            <span class="pin">5</span>
+            <div>
+              <strong>Настраиваемые пени и шаблоны в суд</strong>
+              <p>Потолок начисления пени по правилам конкретного договора и сборка готовых шаблонов заявлений в суд.</p>
+            </div>
+          </div>
+          <div class="anatomy-item">
+            <span class="pin">6</span>
+            <div>
+              <strong>Единая налоговая сводка по РБ</strong>
+              <p>Все полученные проценты и пени по портфелю за год без вычета комиссии оператора, готовые к переносу в декларацию до 31 марта.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Screen 4: Scope, Pricing & Comparison -->
+  <section id="pricing">
+    <div class="container">
+      <!-- 4.1 Scope -->
+      <h2>Честный план: что входит в первую версию, а что сделаем дальше</h2>
+      <p class="section-sub">Что войдёт в первую версию, а что появится в следующих обновлениях.</p>
+
+      <div class="table-wrap" style="margin-bottom: 64px;">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:52%;">Уже в v1</th>
+              <th style="width:48%;">В планах после v1</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Единый независимый учёт договоров и платежей (площадки РБ + частные займы) и перенос действующего портфеля</td>
+              <td><strong>AI-аналитика и MCP-интеграция:</strong> подключение собственного AI-агента напрямую к вашему портфелю</td>
+            </tr>
+            <tr>
+              <td>Календарь платежей, уведомления в Telegram и email, контрактный прогноз поступлений на 3 месяца</td>
+              <td>Автоматическая синхронизация с площадками</td>
+            </tr>
+            <tr>
+              <td>Два режима XIRR, сравнение площадок по реальным возвратам, подсказки по перекосам и бюджету под реинвест</td>
+              <td>Сценарный прогноз реинвеста на 12 месяцев</td>
+            </tr>
+            <tr>
+              <td>Две оси статусов (DPD / дефолт отдельно от претензии / суда / ОПИ), лимиты пени, готовые шаблоны заявлений в суд</td>
+              <td>Обезличенные рыночные бенчмарки и сводный кросс-площадочный рейтинг</td>
+            </tr>
+            <tr>
+              <td>Годовая налоговая сводка по правилам РБ + <strong>API для договоров и событий</strong></td>
+              <td class="td-muted">—</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- 4.2 Pricing -->
+      <h2>Тарифы под размер вашего портфеля</h2>
+      <p class="section-sub">14 дней бесплатно без привязки карты. Первым участникам скидка 50% на первые 3 месяца после триала.</p>
+
+      <div class="pricing-grid">
+        <div class="price-card">
+          <div class="price-head">
+            <h3>Старт</h3>
+          </div>
+          <div class="price-main">25 BYN <span style="font-size:15px; font-weight:500; color:var(--ink-subtle);">/ мес</span></div>
+          <div class="price-promo">12,5 BYN / мес первые 3 мес</div>
+          <div class="price-limit">До 100 договоров</div>
+          <ul class="price-features">
+            <li>Единый учёт, календарь, уведомления в Telegram и email</li>
+            <li>Базовый XIRR, статусы DPD и взыскания</li>
+            <li class="off">Налоговая сводка по РБ и шаблоны в суд</li>
+            <li class="off">API, приоритет AI и MCP</li>
+          </ul>
+          <a href="https://tally.so/r/2jkYLM?plan=start&amp;source=pricing" target="_blank" rel="noopener" class="btn btn-secondary">Выбрать Старт</a>
+        </div>
+
+        <div class="price-card featured">
+          <div class="price-head">
+            <h3>Портфель</h3>
+            <span class="badge badge-neutral">Рекомендуемый</span>
+          </div>
+          <div class="price-main">50 BYN <span style="font-size:15px; font-weight:500; color:var(--ink-subtle);">/ мес</span></div>
+          <div class="price-promo">25 BYN / мес первые 3 мес</div>
+          <div class="price-limit">До 500 договоров</div>
+          <ul class="price-features">
+            <li>Всё из тарифа «Старт»</li>
+            <li>Два режима XIRR, прогноз поступлений на 3 мес, подсказки по портфелю</li>
+            <li>Годовая налоговая сводка по РБ и готовые шаблоны заявлений в суд</li>
+            <li class="off">API, приоритет AI и MCP</li>
+          </ul>
+          <a href="https://tally.so/r/2jkYLM?plan=portfolio&amp;source=pricing" target="_blank" rel="noopener" class="btn btn-primary">Выбрать Портфель</a>
+        </div>
+
+        <div class="price-card">
+          <div class="price-head">
+            <h3>Про</h3>
+          </div>
+          <div class="price-main">100 BYN <span style="font-size:15px; font-weight:500; color:var(--ink-subtle);">/ мес</span></div>
+          <div class="price-promo">50 BYN / мес первые 3 мес</div>
+          <div class="price-limit">Безлимит договоров и истории</div>
+          <ul class="price-features">
+            <li>Всё из тарифа «Портфель»</li>
+            <li>Полная аналитика за всю историю портфеля</li>
+            <li>API для договоров и событий</li>
+            <li>Приоритетный доступ к будущим AI и MCP</li>
+          </ul>
+          <a href="https://tally.so/r/2jkYLM?plan=pro&amp;source=pricing" target="_blank" rel="noopener" class="btn btn-secondary">Выбрать Про</a>
+        </div>
+      </div>
+
+      <div class="note-box" style="margin-bottom: 64px;">
+        Если договоров станет больше лимита тарифа, вся история, XIRR и налоговая база по уже внесённым договорам сохраняются полностью: ограничивается только добавление новых. При оплате за год действует дополнительная скидка.
+      </div>
+
+      <!-- 4.3 Comparison -->
+      <h2>Как меняется работа с портфелем: без LendFolio и с LendFolio</h2>
+      <p class="section-sub">Вместо ежедневного обхода разных кабинетов, ручных напоминаний и ручного сведения цифр к налогам вся ежедневная работа с портфелем сводится в один экран.</p>
+
+      <div class="table-wrap">
+        <table class="compare-table">
+          <thead>
+            <tr>
+              <th style="width:21%;">Задача</th>
+              <th style="width:36%;">Без LendFolio (вручную по кабинетам)</th>
+              <th style="width:43%;" class="col-lf"><span class="col-lf-pill"><span class="col-lf-dot"></span>С LendFolio</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Общая картина по портфелю</strong></td>
+              <td class="td-muted">Заходите в 2–5 кабинетов площадок по очереди и сводите цифры вручную в свои файлы</td>
+              <td class="col-lf"><div class="lf-win"><span class="lf-check">✓</span><div class="lf-win-text"><strong>Один экран по всем источникам.</strong>Все договоры с площадок РБ и частные займы без передачи логинов и паролей.</div></div></td>
+            </tr>
+            <tr>
+              <td><strong>Реальная доходность</strong></td>
+              <td class="td-muted">На площадках видна номинальная ставка; влияние просрочек, комиссий 5–5,5%, потолка пени и налога 13% нужно пересчитывать самому</td>
+              <td class="col-lf"><div class="lf-win"><span class="lf-check">✓</span><div class="lf-win-text"><strong>Автоматический реальный XIRR.</strong>Консервативный режим и Recovery Rate по фактическим возвратам с учётом комиссий и налога.</div></div></td>
+            </tr>
+            <tr>
+              <td><strong>Платежи и просрочки</strong></td>
+              <td class="td-muted">Ставите напоминания себе вручную или каждый день проверяете списки договоров</td>
+              <td class="col-lf"><div class="lf-win"><span class="lf-check">✓</span><div class="lf-win-text"><strong>Напоминания приходят сами.</strong>Единый календарь поступлений и уведомления в Telegram и на email.</div></div></td>
+            </tr>
+            <tr>
+              <td><strong>Претензии, суды и ОПИ</strong></td>
+              <td class="td-muted">Юридические этапы хранятся в разрозненных заметках, заявления под каждый долг собираются вручную</td>
+              <td class="col-lf"><div class="lf-win"><span class="lf-check">✓</span><div class="lf-win-text"><strong>Раздельный контроль взыскания и суда.</strong>Финансовый статус не смешивается с претензией, судом и ОПИ, плюс готовые шаблоны заявлений.</div></div></td>
+            </tr>
+            <tr>
+              <td><strong>Реинвест и перекосы</strong></td>
+              <td class="td-muted">Неочевидно, какая площадка реально зарабатывает и сколько свободных средств придёт в ближайшие недели</td>
+              <td class="col-lf"><div class="lf-win"><span class="lf-check">✓</span><div class="lf-win-text"><strong>Понятный бюджет под реинвест.</strong>Сравнение площадок по фактическим возвратам и прогноз поступлений на 3 месяца.</div></div></td>
+            </tr>
+            <tr>
+              <td><strong>Декларация до 31 марта</strong></td>
+              <td class="td-muted">Разные выгрузки с площадок (местами платные) и ручное сведение выгрузок в одну базу раз в год</td>
+              <td class="col-lf"><div class="lf-win"><span class="lf-check">✓</span><div class="lf-win-text"><strong>Налоговая сводка за пару кликов.</strong>Годовая база процентов и пени по правилам РБ без вычета комиссии оператора.</div></div></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- Screen 5: FAQ + Final External CTA -->
+  <section id="faq" style="border-bottom: none;">
+    <div class="container">
+      <h2>Частые вопросы</h2>
+      <p class="section-sub">Коротко о доступах, данных заёмщиков, лимитах тарифов и налогах в Беларуси.</p>
+
+      <div class="faq-list">
+        <details open>
+          <summary>Нужны ли логины и пароли от P2P-площадок?</summary>
+          <p>Нет. LendFolio работает как независимый закрытый кабинет: доступы к сторонним сервисам передавать не нужно.</p>
+        </details>
+        <details>
+          <summary>Нужно ли загружать ФИО и паспортные данные заёмщиков?</summary>
+          <p>Нет. В первой версии персональные данные заёмщиков не обязательны: до просрочки вы можете вести договоры по внутреннему или анонимному ID.</p>
+        </details>
+        <details>
+          <summary>С какими площадками и займами работает сервис?</summary>
+          <p>С портфелями со всех основных площадок онлайн-заимствований в Беларуси (ЗАЙМись, Fakel, Капуста, MONGO, FinKit) и с частными внеплощадочными займами в одной системе.</p>
+        </details>
+        <details>
+          <summary>Что произойдёт, когда договоров станет больше лимита тарифа?</summary>
+          <p>Все внесённые договоры остаются в аналитике. История, расчёт XIRR и годовая налоговая база сохраняются полностью; мягкое ограничение касается только добавления новых договоров сверх лимита.</p>
+        </details>
+        <details>
+          <summary>Чем реальный XIRR отличается от ставки на площадке?</summary>
+          <p>Номинальная ставка не учитывает просрочки, комиссии операторов (5–5,5%), потолок начисления пени, частичные возвраты и налог 13%. LendFolio считает реальную доходность по фактическим датам и суммам платежей в двух режимах: консервативном и с учётом Recovery Rate.</p>
+        </details>
+        <details>
+          <summary>Подходит ли налоговая сводка для декларации в Беларуси?</summary>
+          <p>Да. Сводка собирает полученные проценты и пени по всем площадкам и договорам за год с учётом правил расчёта налоговой базы в РБ (без вычета комиссии оператора) к сроку подачи декларации до 31 марта. Сводка и шаблоны носят справочный характер и не являются налоговой или юридической консультацией.</p>
+        </details>
+        <details>
+          <summary>Будут ли автоимпорт с площадок, AI и интеграция с агентами?</summary>
+          <p>В v1 уже входит API для договоров и событий. Автоматическая синхронизация с площадками, 12-месячный сценарный прогноз, обезличенные рыночные бенчмарки, AI-аналитика и MCP запланированы на следующие релизы после запуска v1.</p>
+        </details>
+        <details>
+          <summary>Сколько стоит и когда нужно платить?</summary>
+          <p>Сейчас идёт набор в ранний доступ, платить ничего не нужно. После запуска будет 14 дней бесплатно без привязки карты, а затем для участников раннего доступа действует скидка 50% на первые 3 месяца: 12,5 / 25 / 50 BYN в месяц.</p>
+        </details>
+      </div>
+
+      <div id="early-access" class="final-cta">
+        <span class="eyebrow" style="margin-bottom:0; width:fit-content;">Ранний доступ</span>
+        <h2 style="margin-bottom:0;">Получить ранний доступ со скидкой 50% на первые 3 месяца</h2>
+        <p>Заполнение анкеты займёт около минуты. Напишем на ваш email, когда откроем первые кабинеты, и закрепим скидку за аккаунтом.</p>
+        <div class="hero-cta-row" style="margin-top: 6px; margin-bottom: 0;">
+          <a href="https://tally.so/r/2jkYLM?source=footer" target="_blank" rel="noopener" class="btn btn-primary btn-lg">Перейти к анкете раннего доступа →</a>
+          <a href="https://t.me/+yoT60jmN8UtjNTZi" target="_blank" rel="noopener" class="btn btn-secondary btn-lg">Вступить в Telegram-канал LendFolio</a>
+        </div>
+        <p style="font-size:13px; color:var(--ink-subtle); margin-top:2px;">Без спама и привязки карты. 14 дней бесплатно после запуска.</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="container footer-inner">
+      <span>© 2026 LendFolio (lendfolio.app)</span>
+      <div class="footer-links">
+        <a href="https://t.me/+yoT60jmN8UtjNTZi" target="_blank" rel="noopener">Telegram-канал</a>
+        <a href="https://tally.so/r/2jkYLM?source=footer_link" target="_blank" rel="noopener">Анкета раннего доступа</a>
+      </div>
+    </div>
+  </footer>
+
+</body>
+</html>
