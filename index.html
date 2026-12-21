@@ -7,182 +7,12 @@
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgZmlsbD0ibm9uZSI+CiAgPHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTUiIGZpbGw9IiMxNDE0MTMiLz4KICA8cGF0aCBkPSJNMTYgMTZIMjQuNVY0MS41SDQwVjQ5SDE2VjE2WiIgZmlsbD0iI0ZBRkFGQSIvPgogIDxwYXRoIGQ9Ik0zMS41IDI4LjVINDUuNVYzNS41SDMxLjVWMjguNVoiIGZpbGw9IiNGQUZBRkEiLz4KICA8cmVjdCB4PSIzMS41IiB5PSIxNiIgd2lkdGg9IjE3LjUiIGhlaWdodD0iNy41IiByeD0iMS41IiBmaWxsPSIjMjJDNTVFIi8+Cjwvc3ZnPg==" />
   <link rel="alternate icon" href="assets/favicon.ico" />
   <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png" />
+  <link rel="stylesheet" href="assets/site.css" />
   <style>
-    :root {
-      --bg: #fafaf8;
-      --surface: #ffffff;
-      --surface-soft: #f4f4f0;
-      --ink: #141413;
-      --ink-muted: #575652;
-      --ink-subtle: #85837c;
-      --border: #e4e3dc;
-      --border-strong: #cfcdc3;
-      --accent: #18181b;
-      --accent-soft: #eef2ee;
-      --green: #166534;
-      --green-bg: #ecfdf3;
-      --amber: #92400e;
-      --amber-bg: #fffbeb;
-      --red: #991b1b;
-      --red-bg: #fef2f2;
-      --blue: #1e40af;
-      --blue-bg: #eff6ff;
-      --radius: 12px;
-      --radius-sm: 8px;
-      --max-w: 1080px;
-    }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-
-    html { scroll-behavior: smooth; scroll-padding-top: 80px; }
-
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--ink);
-      line-height: 1.55;
-      -webkit-font-smoothing: antialiased;
-    }
-
-    a { color: inherit; text-decoration: none; }
-
-    .container {
-      max-width: var(--max-w);
-      margin: 0 auto;
-      padding: 0 24px;
-    }
-
-    /* Header */
-    header {
-      position: sticky;
-      top: 0;
-      z-index: 50;
-      background: rgba(250, 250, 248, 0.9);
-      backdrop-filter: blur(10px);
-      border-bottom: 1px solid var(--border);
-    }
-
-    .nav-inner {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      height: 64px;
-      gap: 24px;
-    }
-
-    .logo {
-      font-weight: 700;
-      font-size: 18px;
-      letter-spacing: -0.03em;
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .logo-mark {
-      width: 24px;
-      height: 24px;
-      border-radius: 6px;
-      background: var(--ink);
-      color: #fff;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 13px;
-      font-weight: 700;
-    }
-
-    .nav-links {
-      display: flex;
-      gap: 28px;
-      font-size: 14px;
-      color: var(--ink-muted);
-    }
-
-    .nav-links a:hover { color: var(--ink); }
-
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      padding: 10px 18px;
-      border-radius: var(--radius-sm);
-      font-size: 14px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.15s ease;
-      border: 1px solid transparent;
-    }
-
-    .btn-primary {
-      background: var(--ink);
-      color: #fff;
-    }
-
-    .btn-primary:hover { background: #2c2c2a; }
-
-    .btn-secondary {
-      background: var(--surface);
-      color: var(--ink);
-      border-color: var(--border-strong);
-    }
-
-    .btn-secondary:hover { background: var(--surface-soft); }
-
-    .btn-lg {
-      padding: 14px 24px;
-      font-size: 15px;
-    }
-
     /* Sections */
     section {
       padding: 84px 0;
       border-bottom: 1px solid var(--border);
-    }
-
-    .eyebrow {
-      display: inline-block;
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--ink-muted);
-      background: var(--surface-soft);
-      border: 1px solid var(--border);
-      padding: 4px 10px;
-      border-radius: 999px;
-      margin-bottom: 18px;
-    }
-
-    h1 {
-      font-size: clamp(32px, 4.4vw, 48px);
-      line-height: 1.1;
-      letter-spacing: -0.03em;
-      font-weight: 700;
-      max-width: 780px;
-      margin-bottom: 20px;
-    }
-
-    h2 {
-      font-size: clamp(24px, 3vw, 34px);
-      line-height: 1.18;
-      letter-spacing: -0.025em;
-      font-weight: 700;
-      margin-bottom: 14px;
-    }
-
-    h3 {
-      font-size: 18px;
-      line-height: 1.3;
-      letter-spacing: -0.015em;
-      font-weight: 600;
-      margin-bottom: 8px;
-    }
-
-    .lead {
-      font-size: 18px;
-      color: var(--ink-muted);
-      max-width: 700px;
-      margin-bottom: 20px;
     }
 
     .section-sub {
@@ -323,21 +153,6 @@
     }
 
     .wf-row:last-child { border-bottom: none; padding-bottom: 0; }
-
-    .badge {
-      display: inline-block;
-      font-size: 11px;
-      font-weight: 600;
-      padding: 2px 7px;
-      border-radius: 6px;
-      border: 1px solid transparent;
-    }
-
-    .badge-green { background: var(--green-bg); color: var(--green); border-color: #bbf7d0; }
-    .badge-amber { background: var(--amber-bg); color: var(--amber); border-color: #fde68a; }
-    .badge-red { background: var(--red-bg); color: var(--red); border-color: #fecaca; }
-    .badge-blue { background: var(--blue-bg); color: var(--blue); border-color: #bfdbfe; }
-    .badge-neutral { background: var(--surface-soft); color: var(--ink-muted); border-color: var(--border); }
 
     .bar-track {
       height: 6px;
@@ -627,6 +442,35 @@
       padding: 4px;
     }
 
+    /* Calculator teaser */
+    .calc-teaser { padding: 48px 0; }
+
+    .calc-teaser-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 32px;
+      background: var(--surface);
+      border: 1.5px solid var(--ink);
+      border-radius: var(--radius);
+      padding: 28px 32px;
+    }
+
+    .calc-teaser-card .eyebrow { margin-bottom: 12px; }
+
+    .calc-teaser-card h2 {
+      font-size: clamp(22px, 2.4vw, 28px);
+      margin-bottom: 8px;
+    }
+
+    .calc-teaser-card p {
+      font-size: 15px;
+      color: var(--ink-muted);
+      max-width: 640px;
+    }
+
+    .calc-teaser-card .btn { flex-shrink: 0; }
+
     /* Anatomy 1-6 */
     .anatomy-layout {
       display: grid;
@@ -886,35 +730,15 @@
       max-width: 640px;
     }
 
-    footer {
-      padding: 32px 0;
-      font-size: 13px;
-      color: var(--ink-subtle);
-    }
-
-    .footer-inner {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 16px;
-    }
-
-    .footer-links {
-      display: flex;
-      gap: 20px;
-    }
-
-    .footer-links a:hover { color: var(--ink); }
-
     @media (max-width: 860px) {
-      .nav-links { display: none; }
       .wf-kpis, .wf-grid-2, .steps-grid, .anatomy-layout, .pricing-grid {
         grid-template-columns: 1fr;
       }
       .anatomy-canvas { grid-template-columns: 1fr; }
       .anatomy-block.wide { grid-column: span 1; }
       section { padding: 56px 0; }
+      .calc-teaser { padding: 40px 0; }
+      .calc-teaser-card { flex-direction: column; align-items: flex-start; padding: 24px; }
     }
 
     @media (max-width: 640px) {
@@ -1014,6 +838,7 @@
       <nav class="nav-links">
         <a href="#how-it-works">Как работает</a>
         <a href="#anatomy">Что внутри</a>
+        <a href="calc/">Калькулятор</a>
         <a href="#pricing">Тарифы</a>
         <a href="#faq">Вопросы</a>
       </nav>
@@ -1218,6 +1043,20 @@
           <h3>Держите под контролем суды, ОПИ и налоги</h3>
           <p>Уведомления в Telegram и на email напоминают о платежах и первых днях просрочки. Финансовый статус не смешивается с претензией, судом и ОПИ, черновики в суд собираются по шаблону, а к 31 марта готова единая налоговая сводка.</p>
         </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Calculator teaser -->
+  <section id="calc-teaser" class="calc-teaser">
+    <div class="container">
+      <div class="calc-teaser-card">
+        <div>
+          <span class="eyebrow">Калькулятор стратегии и реальной доходности P2P</span>
+          <h2>Сколько реально остаётся на руки после просрочек, комиссий и налога 13%</h2>
+          <p>Соберите расчётную стратегию под ваш бюджет за 30 секунд или проверьте свой портфель: дробление риска, постоянный реинвест и чистый доход за 12 месяцев.</p>
+        </div>
+        <a href="calc/" class="btn btn-primary btn-lg">Открыть калькулятор →</a>
       </div>
     </div>
   </section>
@@ -1593,57 +1432,7 @@
     </div>
   </footer>
 
-  <script>
-    (function () {
-      var METRIKA_ID = 115251973;
-      var TALLY_FORM_ID = "2jkYLM";
-
-      function reachGoal(goal) {
-        if (typeof ym === "function") {
-          ym(METRIKA_ID, "reachGoal", goal);
-        }
-      }
-
-      document.addEventListener("click", function (event) {
-        var link = event.target.closest('a[href*="tally.so/r/2jkYLM"]');
-        if (!link) {
-          return;
-        }
-
-        var params = new URL(link.href).searchParams;
-        var source = params.get("source");
-        var plan = params.get("plan");
-
-        reachGoal("tally_open");
-        if (plan) {
-          reachGoal("plan_" + plan);
-        }
-
-        if (!window.Tally || typeof window.Tally.openPopup !== "function") {
-          return;
-        }
-
-        event.preventDefault();
-
-        var hiddenFields = {};
-        if (source) {
-          hiddenFields.source = source;
-        }
-        if (plan) {
-          hiddenFields.plan = plan;
-        }
-
-        window.Tally.openPopup(TALLY_FORM_ID, {
-          layout: "modal",
-          width: 700,
-          hiddenFields: hiddenFields,
-          onSubmit: function () {
-            reachGoal("form_submitted");
-          }
-        });
-      });
-    })();
-  </script>
+  <script type="module" src="assets/site.js"></script>
 
 </body>
 </html>

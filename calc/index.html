@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Калькулятор реальной доходности P2P в Беларуси — LendFolio</title>
+  <meta name="description" content="Рассчитайте стратегию портфеля частных займов и реальный доход на руки после просрочек, комиссий и налога 13%. Дробление риска и постоянный реинвест за 30 секунд." />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="LendFolio" />
+  <meta property="og:title" content="Калькулятор стратегии и реальной доходности P2P в Беларуси" />
+  <meta property="og:description" content="Сколько реально остаётся на руки после просрочек, комиссии сервиса и налога 13%. Стратегия под ваш бюджет или проверка своего портфеля за 30 секунд." />
+  <meta name="twitter:card" content="summary" />
+  <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg" />
+  <link rel="alternate icon" href="../assets/favicon.ico" />
+  <link rel="apple-touch-icon" sizes="180x180" href="../assets/apple-touch-icon.png" />
+  <link rel="stylesheet" href="../assets/site.css" />
+  <link rel="stylesheet" href="../assets/calc.css" />
+  <!-- Yandex.Metrika counter -->
+  <script type="text/javascript">
+      (function(m,e,t,r,i,k,a){
+          m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
+          m[i].l=1*new Date();
+          for (var j = 0; j < document.scripts.length; j++) {if (document.scripts[j].src === r) { return; }}
+          k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)
+      })(window, document,'script','https://mc.webvisor.org/metrika/tag_ww.js?id=115251973', 'ym');
+
+      ym(115251973, 'init', {ssr:true, webvisor:true, trackHash:true, clickmap:true, ecommerce:"dataLayer", referrer: document.referrer, url: location.href, accurateTrackBounce:true, trackLinks:true});
+  </script>
+  <noscript><div><img src="https://mc.yandex.ru/watch/115251973" style="position:absolute; left:-9999px;" alt="" /></div></noscript>
+  <!-- /Yandex.Metrika counter -->
+  <script async src="https://tally.so/widgets/embed.js"></script>
+</head>
+<body>
+
+  <header>
+    <div class="container nav-inner">
+      <a href="../" class="logo">
+        <span class="logo-mark" style="background:none;width:28px;height:28px;display:inline-flex;">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="28" height="28" fill="none" aria-hidden="true">
+            <rect width="64" height="64" rx="15" fill="#141413"/>
+            <path d="M16 16H24.5V41.5H40V49H16V16Z" fill="#FAFAFA"/>
+            <path d="M31.5 28.5H45.5V35.5H31.5V28.5Z" fill="#FAFAFA"/>
+            <rect x="31.5" y="16" width="17.5" height="7.5" rx="1.5" fill="#22C55E"/>
+          </svg>
+        </span>
+        LendFolio
+      </a>
+      <nav class="nav-links">
+        <a href="../#how-it-works">Как работает</a>
+        <a href="./" aria-current="page">Калькулятор</a>
+        <a href="../#pricing">Тарифы</a>
+        <a href="../#faq">Вопросы</a>
+      </nav>
+      <a href="https://tally.so/r/2jkYLM?source=calc_header" target="_blank" rel="noopener" class="btn btn-primary">Ранний доступ</a>
+    </div>
+  </header>
+
+  <main class="calc-page">
+    <div class="container">
+      <div class="calc-head">
+        <span class="eyebrow">Калькулятор стратегии и реальной доходности P2P в Беларуси</span>
+        <h1>Рассчитайте стратегию портфеля частных займов и реальный доход на руки после просрочек, комиссий и налога 13%</h1>
+        <p class="lead">Случайные выдачи превращают частные займы в лотерею. Соберите расчётную стратегию под ваш бюджет за 30 секунд и посмотрите, как работают дробление риска и постоянный реинвест.</p>
+      </div>
+
+      <div class="calc-layout">
+        <form class="calc-panel" id="calc-form" novalidate>
+          <div class="calc-tabs" role="tablist" aria-label="Режим калькулятора">
+            <button type="button" class="calc-tab" role="tab" id="calc-tab-budget" aria-controls="calc-panel-budget" aria-selected="true" data-mode="budget">Стратегия по бюджету</button>
+            <button type="button" class="calc-tab" role="tab" id="calc-tab-portfolio" aria-controls="calc-panel-portfolio" aria-selected="false" tabindex="-1" data-mode="portfolio">Проверить свой портфель</button>
+          </div>
+
+          <div class="calc-fields" id="calc-panel-budget" role="tabpanel" aria-labelledby="calc-tab-budget" data-mode-only="budget">
+            <label class="calc-field">
+              <span class="calc-field-head"><span>Бюджет для старта (BYN)</span><output data-value="budget"></output></span>
+              <input type="range" name="budget" min="2000" max="100000" step="1000" value="10000" />
+              <span class="calc-field-scale"><span>2 000</span><span>100 000</span></span>
+            </label>
+
+            <fieldset class="calc-field">
+              <legend class="calc-legend">Профиль стратегии</legend>
+              <div class="calc-profiles">
+                <label class="calc-chip">
+                  <input type="radio" name="profile" value="cautious" />
+                  <span><strong>Осторожный</strong><small>1,5%/день · проблемные 30%</small></span>
+                </label>
+                <label class="calc-chip">
+                  <input type="radio" name="profile" value="balanced" checked />
+                  <span><strong>Сбалансированный</strong><small>1,8%/день · проблемные 38%</small></span>
+                </label>
+                <label class="calc-chip">
+                  <input type="radio" name="profile" value="stress" />
+                  <span><strong>Без отбора (стресс-сценарий)</strong><small>2,0%/день · проблемные 55%</small></span>
+                </label>
+              </div>
+            </fieldset>
+          </div>
+
+          <div class="calc-fields" id="calc-panel-portfolio" role="tabpanel" aria-labelledby="calc-tab-portfolio" data-mode-only="portfolio" hidden>
+            <label class="calc-field">
+              <span class="calc-field-head"><span>Портфель в работе (BYN)</span><output data-value="portfolio"></output></span>
+              <input type="range" name="portfolio" min="1000" max="100000" step="500" value="15000" />
+              <span class="calc-field-scale"><span>1 000</span><span>100 000</span></span>
+            </label>
+            <label class="calc-field">
+              <span class="calc-field-head"><span>Активных договоров</span><output data-value="contracts"></output></span>
+              <input type="range" name="contracts" min="1" max="150" step="1" value="40" />
+              <span class="calc-field-scale"><span>1</span><span>150</span></span>
+            </label>
+            <label class="calc-field">
+              <span class="calc-field-head"><span>Средняя ставка (% в день)</span><output data-value="rate"></output></span>
+              <input type="range" name="rate" min="1.5" max="2.8" step="0.05" value="1.8" />
+              <span class="calc-field-scale"><span>1,5%</span><span>2,8%</span></span>
+            </label>
+            <label class="calc-field">
+              <span class="calc-field-head"><span>Доля проблемных (претензия / суд / ОПИ)</span><output data-value="problemShare"></output></span>
+              <input type="range" name="problemShare" min="10" max="60" step="1" value="38" />
+              <span class="calc-field-scale"><span>10%</span><span>60%</span></span>
+            </label>
+          </div>
+
+          <label class="calc-switch">
+            <input type="checkbox" name="reinvest" role="switch" checked />
+            <span class="calc-switch-track" aria-hidden="true"></span>
+            <span>Постоянный реинвест</span>
+          </label>
+
+          <p class="calc-note">В расчёте заложены базовые параметры РБ: комиссия сервиса 5% со всей суммы возврата, налог 13% с брутто-процентов и возврат проблемных 80%.</p>
+        </form>
+
+        <div class="calc-result" id="calc-result">
+          <div class="calc-card" aria-live="polite">
+            <span class="calc-kpi-label" data-out="kpiLabel"></span>
+            <div class="calc-kpi-row">
+              <span class="calc-kpi-value" data-out="kpiRate"></span>
+              <span class="calc-kpi-unit">годовых</span>
+            </div>
+            <span class="calc-kpi-sub" data-out="kpiAmount"></span>
+
+            <div class="calc-compare">
+              <div class="calc-compare-row" data-scenario="simple">
+                <div class="calc-compare-head"><span>Без реинвеста</span><strong data-out="simple"></strong></div>
+                <div class="calc-track"><div class="calc-bar" data-bar="simple"></div></div>
+              </div>
+              <div class="calc-compare-row" data-scenario="reinvest">
+                <div class="calc-compare-head"><span>С постоянным реинвестом</span><strong data-out="reinvest"></strong></div>
+                <div class="calc-track"><div class="calc-bar" data-bar="reinvest"></div></div>
+              </div>
+            </div>
+
+            <p class="calc-warning" data-out="warning" hidden>При такой доле просрочек каждый цикл работает в минус, и постоянный реинвест не увеличивает капитал.</p>
+            <p class="calc-meta" data-out="portfolioMeta" data-mode-only="portfolio" hidden></p>
+          </div>
+
+          <div class="calc-card" data-mode-only="budget">
+            <h3 data-out="strategyTitle"></h3>
+            <dl class="calc-strategy">
+              <div>
+                <dt>Дробление риска</dt>
+                <dd><span data-out="split"></span><span class="calc-strategy-hint">Цель системы: двигаться к 50–100 договорам, чтобы один невозврат составлял 1–2% портфеля, а не съедал весь доход.</span></dd>
+              </div>
+              <div><dt>Категории и сроки</dt><dd data-out="categories"></dd></div>
+              <div><dt>Экономика цикла</dt><dd data-out="economics"></dd></div>
+              <div><dt>Эффект системы за 12 мес.</dt><dd data-out="effect"></dd></div>
+            </dl>
+            <p class="calc-insight" data-out="budgetInsight"></p>
+          </div>
+
+          <div class="calc-card" data-mode-only="portfolio" hidden>
+            <ol class="calc-insights">
+              <li><div><strong>Витрина одного займа vs реальный портфель.</strong><span data-out="insightShowcase"></span></div></li>
+              <li><div><strong>Комиссия со всего возврата и налог 13% в деньгах.</strong><span data-out="insightFees"></span></div></li>
+              <li><div><strong>Замороженный капитал и масштаб системы.</strong><span data-out="insightFrozen"></span></div></li>
+            </ol>
+          </div>
+
+          <p class="calc-bridge">Это ориентир по модели. Увидеть реальный доход, просрочки и бюджет под реинвест на вашем живом портфеле помогает LendFolio.</p>
+
+          <div class="calc-cta">
+            <h3 data-out="ctaTitle"></h3>
+            <p>LendFolio помогает подобрать стратегию под любой бюджет, держать дисциплину на каждом цикле реинвеста и видеть точные цифры по каждому договору: реальный XIRR, замороженные суммы в ОПИ и налог 13% за год.</p>
+            <div class="calc-cta-row">
+              <a class="btn btn-primary btn-lg" data-cta href="https://tally.so/r/2jkYLM?source=calc&amp;mode=budget" target="_blank" rel="noopener"></a>
+              <button type="button" class="btn btn-secondary btn-lg" data-copy>Скопировать расчёт</button>
+            </div>
+            <p class="calc-cta-note">14 дней бесплатно без карты. Для участников анкеты скидка 50% на первые 3 месяца после запуска.</p>
+          </div>
+        </div>
+      </div>
+
+      <p class="calc-disclaimer">Расчёт носит ориентировочный характер и построен на обезличенной рыночной практике. Результат не является индивидуальной инвестиционной, налоговой или юридической рекомендацией. Точный XIRR рассчитывается по фактическим датам и суммам каждого платежа.</p>
+    </div>
+  </main>
+
+  <a href="#calc-result" class="calc-mobile-summary" data-mobile-summary>
+    <span>Чистыми за 12 мес.</span>
+    <strong data-out="mobileSummary"></strong>
+  </a>
+
+  <footer>
+    <div class="container footer-inner">
+      <span>© 2026 LendFolio (lendfolio.app)</span>
+      <div class="footer-links">
+        <a href="https://t.me/+yoT60jmN8UtjNTZi" target="_blank" rel="noopener">Telegram-канал</a>
+        <a href="https://tally.so/r/2jkYLM?source=calc_footer" target="_blank" rel="noopener">Анкета раннего доступа</a>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module" src="../assets/calc.js"></script>
+</body>
+</html>
