@@ -831,6 +831,7 @@
   </script>
   <noscript><div><img src="https://mc.yandex.ru/watch/115251973" style="position:absolute; left:-9999px;" alt="" /></div></noscript>
   <!-- /Yandex.Metrika counter -->
+  <script async src="https://tally.so/widgets/embed.js"></script>
 </head>
 <body>
 
@@ -1337,6 +1338,58 @@
       </div>
     </div>
   </footer>
+
+  <script>
+    (function () {
+      var METRIKA_ID = 115251973;
+      var TALLY_FORM_ID = "2jkYLM";
+
+      function reachGoal(goal) {
+        if (typeof ym === "function") {
+          ym(METRIKA_ID, "reachGoal", goal);
+        }
+      }
+
+      document.addEventListener("click", function (event) {
+        var link = event.target.closest('a[href*="tally.so/r/2jkYLM"]');
+        if (!link) {
+          return;
+        }
+
+        var params = new URL(link.href).searchParams;
+        var source = params.get("source");
+        var plan = params.get("plan");
+
+        reachGoal("tally_open");
+        if (plan) {
+          reachGoal("plan_" + plan);
+        }
+
+        if (!window.Tally || typeof window.Tally.openPopup !== "function") {
+          return;
+        }
+
+        event.preventDefault();
+
+        var hiddenFields = {};
+        if (source) {
+          hiddenFields.source = source;
+        }
+        if (plan) {
+          hiddenFields.plan = plan;
+        }
+
+        window.Tally.openPopup(TALLY_FORM_ID, {
+          layout: "modal",
+          width: 700,
+          hiddenFields: hiddenFields,
+          onSubmit: function () {
+            reachGoal("form_submitted");
+          }
+        });
+      });
+    })();
+  </script>
 
 </body>
 </html>
