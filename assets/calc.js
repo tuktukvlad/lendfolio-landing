@@ -63,6 +63,24 @@ function wholePercent(share) {
   return String(Math.round(share * 100));
 }
 
+const ACTIVE_LOANS = ["активный займ", "активных займа", "активных займов"];
+const LOANS = ["займ", "займа", "займов"];
+const CONTRACTS = ["договор", "договора", "договоров"];
+const CONTRACTS_PREPOSITIONAL = ["договоре", "договорах", "договорах"];
+
+/** Picks the Russian noun form for an integer count: [one, few, many]. */
+function plural(count, [one, few, many]) {
+  const mod10 = count % 10;
+  const mod100 = count % 100;
+  if (mod10 === 1 && mod100 !== 11) return one;
+  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return few;
+  return many;
+}
+
+function counted(count, forms) {
+  return count + " " + plural(count, forms);
+}
+
 function riskBadgeClass(risk) {
   switch (risk) {
     case RISK.high:
@@ -137,6 +155,7 @@ function readInputs() {
   const fields = form.elements;
   return {
     budget: Number(fields.budget.value),
+    profileKey: fields.profile.value,
     profile: PROFILES[fields.profile.value],
     portfolio: Number(fields.portfolio.value),
     contracts: Number(fields.contracts.value),
@@ -180,6 +199,33 @@ function scenarioLine({ amount, rate }) {
 
 function singleDefault(loans) {
   return MINUS + percent(1 / loans) + "%";
+}
+
+function strategyInsight(profileKey, { result, plan }) {
+  const contracts = "~" + counted(plan.loans, CONTRACTS);
+  const check = "~" + money(plan.check) + " BYN";
+  const rate = dailyRate(result.dailyRate) + "%/день";
+  const problemShare = wholePercent(result.problemShare) + "%";
+  const turnovers = percentFormat.format(result.turnovers);
+  const defaultShare = percent(1 / plan.loans) + "%";
+
+  switch (profileKey) {
+    case "lottery":
+      return "Почему высокий процент не спасает: при выдаче без отбора под " + rate + " займы крупнее (по " + check +
+        ", всего " + contracts + "), а " + problemShare + " уходит в просрочку и зависает в судах и ОПИ почти на год. Капитал делает всего " +
+        turnovers + " оборота в год, поэтому на руках остаётся меньше, чем в более спокойных стратегиях.";
+    case "cautious":
+      return "За счёт чего держится доход: ставка ниже (" + rate + "), но чек меньше (" + check + " на " + contracts +
+        ") и просрочек " + problemShare + " вместо " + wholePercent(PROFILES.lottery.problemShare) +
+        "%. Деньги почти не зависают и успевают обернуться " + turnovers + " раза в год, а один невозврат забирает лишь " +
+        defaultShare + " портфеля.";
+    case "balanced":
+      return "Почему это оптимум по доходу: здесь ставка " + rate + " сочетается с отбором заёмщиков и дроблением на " + contracts +
+        " по " + check + ". Даже при " + problemShare + " проблемных деньги оборачиваются " + turnovers +
+        " раза в год, единичный дефолт (" + defaultShare + " портфеля) перекрывается доходом с остальных займов, а постоянный реинвест даёт основной прирост.";
+    default:
+      throw new Error("Unknown strategy profile: " + profileKey);
+  }
 }
 
 function renderValues(inputs) {
@@ -233,7 +279,7 @@ function renderBudget({ result, inputs, plan }) {
     "strategyTitle",
     profile.isSystem ? "Стартовая стратегия под бюджет " + budget + " BYN" : "Без системы на бюджете " + budget + " BYN — лотерея"
   );
-  setText("split", "~" + plan.loans + " активных займов по ~" + money(plan.check) + " BYN");
+  setText("split", "~" + counted(plan.loans, ACTIVE_LOANS) + " по ~" + money(plan.check) + " BYN");
   setText(
     "splitHint",
     "Потолок " + MARKET.maxActiveLoans + " договоров, 1 невозврат = " + singleDefault(plan.loans) + " портфеля"
@@ -243,9 +289,8 @@ function renderBudget({ result, inputs, plan }) {
     "средний срок " + result.termDays + " дн. · ставка " + dailyRate(result.dailyRate) + "%/день · заёмщик: " + profile.borrower
   );
   setText(
-    "frozenTurnover",
-    wholePercent(result.problemShare) + "% портфеля (~" + money(result.problemPrincipal) +
-      " BYN) в просрочках/ОПИ · средний оборот " + Math.round(result.effectiveTermDays) + " дн."
+    "frozenMoney",
+    wholePercent(result.problemShare) + "% портфеля (~" + money(result.problemPrincipal) + " BYN) в просрочках/ОПИ"
   );
 
   const effect = "без реинвеста " + scenarioLine(result.simple);
@@ -257,11 +302,7 @@ function renderBudget({ result, inputs, plan }) {
       : effect
   );
 
-  setText(
-    "budgetInsight",
-    "Почему 1–3 займа не работают: если разделить " + budget + " BYN всего на 2 договора, один невозврат сжигает половину бюджета. В системе на " +
-      plan.loans + " договоров с постоянным реинвестом возвращающиеся платежи сразу снова работают, а единичный дефолт перекрывается доходом с остальных займов."
-  );
+  setText("budgetInsight", strategyInsight(inputs.profileKey, { result, plan }));
 }
 
 function renderPortfolio({ result, plan }) {
@@ -278,15 +319,17 @@ function renderPortfolio({ result, plan }) {
     strong(dailyRate(result.dailyRate) + "%/день"),
     " на ",
     strong(result.termDays + " дн."),
-    " даёт ",
-    strong("+" + percent(result.cycleGrossRate) + "%"),
-    " брутто (",
+    " приносит ",
     strong(signedPercent(result.singleLoanNetRate) + "%"),
-    " на руки). На портфеле с ",
+    " на руки за цикл (без просрочек это около ",
+    strong(signedPercent(result.cleanAnnualRate) + "%"),
+    " годовых без реинвеста). На реальном портфеле с ",
     strong(problemShare),
-    " проблемных реальный итог цикла — ",
-    strong(signedPercent(result.netCycleRate) + "%"),
-    "."
+    " проблемных часть капитала зависает в ОПИ, поэтому итог года без реинвеста снижается до ",
+    strong(percent(result.simple.rate) + "%"),
+    ...(result.reinvest
+      ? [" (с реинвестом до ", strong(percent(result.reinvest.rate) + "%"), ")."]
+      : [", а реинвест при убыточном цикле не помогает."])
   ]);
   setRich("insightFees", [
     "Комиссия ",
@@ -298,7 +341,7 @@ function renderPortfolio({ result, plan }) {
     " комиссии и ",
     strong(tax),
     " налога (итого ",
-    strong("~" + money(result.feePerYear + result.taxPerYear) + " BYN"),
+    strong("~" + money(Math.round(result.feePerYear) + Math.round(result.taxPerYear)) + " BYN"),
     ")."
   ]);
   setRich("insightFrozen", [
@@ -306,7 +349,7 @@ function renderPortfolio({ result, plan }) {
     strong(money(result.problemPrincipal) + " BYN"),
     " постоянно лежат в претензиях и ОПИ и тормозят оборот. При ",
     strong(String(plan.loans)),
-    " договорах один невозврат бьёт на ",
+    " " + plural(plan.loans, CONTRACTS_PREPOSITIONAL) + " один невозврат бьёт на ",
     strong(singleDefault(plan.loans)),
     " портфеля."
   ]);
@@ -366,7 +409,7 @@ function buildShareText({ mode: scenarioMode, result, inputs, plan }) {
   switch (scenarioMode) {
     case MODES.budget:
       return [
-        inputs.profile.label + " на бюджете " + money(inputs.budget) + " BYN: ~" + plan.loans + " займов по ~" +
+        inputs.profile.label + " на бюджете " + money(inputs.budget) + " BYN: ~" + counted(plan.loans, LOANS) + " по ~" +
           money(plan.check) + " BYN, " + result.termDays + " дн., " + dailyRate(result.dailyRate) + "%/день.",
         yearLine,
         "Учтены " + wholePercent(result.problemShare) + "% проблемных, комиссия 5%, налог 13% и потолки РБ по процентам и пене.",

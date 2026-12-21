@@ -93,13 +93,16 @@ export function calculatePortfolio({ principal, dailyRate, termDays, problemShar
     reinvest = { amount, rate, bonus: amount - simple.amount };
   }
 
+  const singleLoanNetRate = cycleGrossRate - serviceFee * (1 + cycleGrossRate) - incomeTax * cycleGrossRate;
+
   return {
     principal,
     dailyRate,
     termDays,
     problemShare,
     cycleGrossRate,
-    singleLoanNetRate: cycleGrossRate - serviceFee * (1 + cycleGrossRate) - incomeTax * cycleGrossRate,
+    singleLoanNetRate,
+    cleanAnnualRate: singleLoanNetRate * (365 / (termDays + okFreezeDays)),
     problemPrincipal: Math.round(principal * problemShare),
     netCycleRate,
     effectiveTermDays,
