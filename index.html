@@ -34,7 +34,7 @@
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
-    html { scroll-behavior: smooth; }
+    html { scroll-behavior: smooth; scroll-padding-top: 80px; }
 
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
@@ -444,6 +444,69 @@
       border-radius: 50%;
     }
 
+    .legend-swatch.box {
+      width: 8px;
+      height: 8px;
+      border-radius: 2px;
+    }
+
+    .chart-axis-forecast {
+      padding-left: 5.7%;
+      padding-right: 8.7%;
+    }
+
+    .xirr-bridge {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .xirr-bridge-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      font-size: 11px;
+      color: var(--ink-muted);
+    }
+
+    .xirr-bridge-row strong {
+      color: var(--ink);
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .xirr-track {
+      height: 8px;
+      background: var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .xirr-track-thin {
+      height: 5px;
+    }
+
+    .xirr-bar {
+      height: 100%;
+      border-radius: 999px;
+    }
+
+    .xirr-bar-nominal { width: 100%; background: #a8a69e; }
+    .xirr-bar-drag { width: 23%; background: #b45309; }
+    .xirr-bar-net { width: 77%; background: #166534; }
+
+    .source-mix-legend {
+      display: flex;
+      flex-wrap: nowrap;
+      justify-content: space-between;
+      gap: 6px;
+      margin-top: 6px;
+      font-size: 11px;
+      color: var(--ink-muted);
+      white-space: nowrap;
+    }
+
     .hero-chips {
       display: flex;
       flex-wrap: wrap;
@@ -851,9 +914,15 @@
       }
       .anatomy-canvas { grid-template-columns: 1fr; }
       .anatomy-block.wide { grid-column: span 1; }
-      .mix { flex-direction: column; align-items: flex-start; }
-      .mix-legend { width: 100%; }
       section { padding: 56px 0; }
+    }
+
+    @media (max-width: 640px) {
+      .mix {
+        flex-direction: column;
+        align-items: center;
+      }
+      .mix-legend { width: 100%; }
     }
 
     /* Highlighted LendFolio column in Comparison Table */
@@ -1019,17 +1088,17 @@
               <div class="wf-label"><strong>Разбивка по источникам</strong><span>38% в одной площадке</span></div>
               <div class="mix">
                 <svg class="mix-donut" viewBox="0 0 120 120" role="img" aria-label="Пример доли портфеля: 38 процентов на первой площадке, 30 на второй, 32 на остальных">
-                  <circle cx="60" cy="60" r="42" fill="none" stroke="#e4e3dc" stroke-width="14"/>
-                  <circle cx="60" cy="60" r="42" fill="none" stroke="#141413" stroke-width="14" stroke-dasharray="96 168" transform="rotate(-90 60 60)"/>
-                  <circle cx="60" cy="60" r="42" fill="none" stroke="#166534" stroke-width="14" stroke-dasharray="75 189" stroke-dashoffset="-101" transform="rotate(-90 60 60)"/>
-                  <circle cx="60" cy="60" r="42" fill="none" stroke="#a8a69e" stroke-width="14" stroke-dasharray="78 186" stroke-dashoffset="-181" transform="rotate(-90 60 60)"/>
-                  <text x="60" y="57" text-anchor="middle" fill="#141413" font-size="18" font-weight="700">38%</text>
-                  <text x="60" y="74" text-anchor="middle" fill="#85837c" font-size="11">топ-площадка</text>
+                  <circle cx="60" cy="60" r="45" fill="none" stroke="#e4e3dc" stroke-width="11"/>
+                  <circle cx="60" cy="60" r="45" fill="none" stroke="#141413" stroke-width="11" stroke-dasharray="107.44 175.30" transform="rotate(-90 60 60)"/>
+                  <circle cx="60" cy="60" r="45" fill="none" stroke="#166534" stroke-width="11" stroke-dasharray="84.82 197.92" stroke-dashoffset="-107.44" transform="rotate(-90 60 60)"/>
+                  <circle cx="60" cy="60" r="45" fill="none" stroke="#a8a69e" stroke-width="11" stroke-dasharray="90.48 192.26" stroke-dashoffset="-192.26" transform="rotate(-90 60 60)"/>
+                  <text x="60" y="58" text-anchor="middle" fill="#141413" font-size="17" font-weight="700">38%</text>
+                  <text x="60" y="73" text-anchor="middle" fill="#85837c" font-size="9.5">топ-1</text>
                 </svg>
                 <div class="mix-legend">
-                  <div class="mix-row"><span><span class="mix-dot" style="background:#141413"></span>Площадка #1</span><strong>16 400</strong></div>
-                  <div class="mix-row"><span><span class="mix-dot" style="background:#166534"></span>Площадка #2</span><strong>12 900</strong></div>
-                  <div class="mix-row"><span><span class="mix-dot" style="background:#a8a69e"></span>Остальные + личные</span><strong>13 500</strong></div>
+                  <div class="mix-row"><span><span class="mix-dot" style="background:#141413"></span>Площадка #1</span><strong>16 400 BYN (38%)</strong></div>
+                  <div class="mix-row"><span><span class="mix-dot" style="background:#166534"></span>Площадка #2</span><strong>12 900 BYN (30%)</strong></div>
+                  <div class="mix-row"><span><span class="mix-dot" style="background:#a8a69e"></span>Остальные + личные</span><strong>13 500 BYN (32%)</strong></div>
                 </div>
               </div>
             </div>
@@ -1038,24 +1107,31 @@
           <div class="wf-card" style="margin-top: 14px;">
             <div class="wf-label"><strong>Прогноз поступлений · 6 месяцев</strong><span>тыс. BYN</span></div>
             <div class="chart-wrap">
-              <svg class="chart" viewBox="0 0 600 120" role="img" aria-label="Примерный график поступлений на шесть месяцев: по текущим договорам и с реинвестом">
-                <line x1="0" y1="28" x2="600" y2="28" stroke="#e4e3dc" stroke-dasharray="3 4"/>
-                <line x1="0" y1="64" x2="600" y2="64" stroke="#e4e3dc" stroke-dasharray="3 4"/>
-                <line x1="0" y1="100" x2="600" y2="100" stroke="#e4e3dc"/>
-                <path d="M50,41 L150,44 L250,51 L350,36 L450,44 L550,29 L550,100 L50,100 Z" fill="#141413" opacity="0.07"/>
-                <path d="M50,41 L150,44 L250,51 L350,36 L450,44 L550,29" fill="none" stroke="#141413" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
-                <path d="M50,41 L150,38 L250,33 L350,24 L450,18 L550,10" fill="none" stroke="#166534" stroke-width="2.5" stroke-dasharray="5 4" stroke-linejoin="round" stroke-linecap="round"/>
-                <circle cx="550" cy="29" r="3.5" fill="#141413"/>
-                <circle cx="550" cy="10" r="3.5" fill="#166534"/>
+              <svg class="chart" viewBox="0 0 600 165" role="img" aria-label="Примерный график поступлений на шесть месяцев: по текущим договорам снижение до 3,0 тыс. BYN, с реинвестом рост до 6,7 тыс. BYN">
+                <text x="4" y="20" fill="#85837c" font-size="10">8</text>
+                <text x="4" y="50" fill="#85837c" font-size="10">6</text>
+                <text x="4" y="96" fill="#85837c" font-size="10">3</text>
+                <text x="4" y="142" fill="#85837c" font-size="10">0</text>
+                <line x1="34" y1="16" x2="548" y2="16" stroke="#e4e3dc" stroke-dasharray="3 4"/>
+                <line x1="34" y1="46.5" x2="548" y2="46.5" stroke="#e4e3dc" stroke-dasharray="3 4"/>
+                <line x1="34" y1="92.25" x2="548" y2="92.25" stroke="#e4e3dc" stroke-dasharray="3 4"/>
+                <line x1="34" y1="138" x2="548" y2="138" stroke="#e4e3dc"/>
+                <path d="M34.0,60.23 C51.1,60.86 102.5,61.88 136.8,64.04 C171.1,66.20 205.3,70.52 239.6,73.19 C273.9,75.86 308.1,77.89 342.4,80.05 C376.7,82.21 410.9,84.12 445.2,86.15 C479.5,88.18 530.9,91.23 548.0,92.25 L548.0,138.0 L34.0,138.0 Z" fill="#141413" opacity="0.07"/>
+                <path d="M34.0,60.23 C51.1,60.86 102.5,61.88 136.8,64.04 C171.1,66.20 205.3,70.52 239.6,73.19 C273.9,75.86 308.1,77.89 342.4,80.05 C376.7,82.21 410.9,84.12 445.2,86.15 C479.5,88.18 530.9,91.23 548.0,92.25" fill="none" stroke="#141413" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+                <path d="M34.0,60.23 C51.1,59.46 102.5,57.17 136.8,55.65 C171.1,54.12 205.3,52.60 239.6,51.08 C273.9,49.55 308.1,48.02 342.4,46.50 C376.7,44.98 410.9,43.70 445.2,41.92 C479.5,40.15 530.9,36.84 548.0,35.83" fill="none" stroke="#166534" stroke-width="2.5" stroke-dasharray="5 4" stroke-linejoin="round" stroke-linecap="round"/>
+                <circle cx="548" cy="92.25" r="3.5" fill="#141413"/>
+                <circle cx="548" cy="35.83" r="3.5" fill="#166534"/>
+                <text x="556" y="96" fill="#141413" font-size="11" font-weight="700">3,0</text>
+                <text x="556" y="32" fill="#166534" font-size="11" font-weight="700">6,7</text>
               </svg>
-              <div class="chart-axis chart-axis-6">
+              <div class="chart-axis chart-axis-6 chart-axis-forecast">
                 <span>Янв</span><span>Фев</span><span>Мар</span><span>Апр</span><span>Май</span><span>Июн</span>
               </div>
             </div>
             <div class="chart-caption">
               <div class="chart-legend">
-                <span><span class="legend-swatch" style="background:#141413"></span>По договорам · июнь 6,2</span>
-                <span><span class="legend-swatch dashed"></span>С реинвестом · июнь 7,8</span>
+                <span><span class="legend-swatch" style="background:#141413"></span>По текущим договорам · июнь 3,0 тыс.</span>
+                <span><span class="legend-swatch dashed"></span>С реинвестом · июнь 6,7 тыс.</span>
               </div>
               <span>Схематичный пример</span>
             </div>
@@ -1109,15 +1185,13 @@
               <div class="active">Консервативный XIRR</div>
               <div class="inactive">Recovery Rate</div>
             </div>
-            <svg class="chart" viewBox="0 0 260 88" role="img" aria-label="Пример: номинальная ставка 32 процента выше реального XIRR 24,6 процента">
-              <path d="M4,14 L256,14 L256,68 L204,58 L154,50 L104,40 L54,32 L4,24 Z" fill="#166534" opacity="0.14"/>
-              <path d="M4,14 L256,14" fill="none" stroke="#85837c" stroke-width="2" stroke-dasharray="4 3"/>
-              <path d="M4,24 L54,32 L104,40 L154,50 L204,58 L256,68" fill="none" stroke="#166534" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
-              <circle cx="256" cy="68" r="3.5" fill="#166534"/>
-            </svg>
-            <div class="chart-caption" style="margin-top: 2px;">
-              <span>Номинал 32%</span>
-              <span style="color: var(--green); font-weight: 600;">Реальный XIRR 24,6%</span>
+            <div class="xirr-bridge" role="img" aria-label="Мостик доходности: номинал 32 процента, минус 7,4 пункта, чистый XIRR 24,6 процента">
+              <div class="xirr-bridge-row"><span>Номинал по оферте</span><strong>32,0%</strong></div>
+              <div class="xirr-track"><div class="xirr-bar xirr-bar-nominal"></div></div>
+              <div class="xirr-bridge-row"><span>Комиссии, просрочки, налог 13%</span><strong>−7,4 п.п.</strong></div>
+              <div class="xirr-track xirr-track-thin"><div class="xirr-bar xirr-bar-drag"></div></div>
+              <div class="xirr-bridge-row"><span>Чистый XIRR (факт)</span><strong style="color: var(--green);">24,6%</strong></div>
+              <div class="xirr-track"><div class="xirr-bar xirr-bar-net"></div></div>
             </div>
           </div>
           <div class="step-num">02</div>
@@ -1159,11 +1233,17 @@
         <div class="anatomy-canvas">
           <div class="anatomy-block">
             <div class="anatomy-block-head"><span class="pin">1</span> Два режима XIRR</div>
-            <svg class="chart" viewBox="0 0 280 72" role="img" aria-label="Пример двух кривых доходности: консервативный XIRR 24,6 процента и с Recovery Rate 28,9 процента">
-              <path d="M8,58 L46,54 L84,51 L122,47 L160,43 L198,40 L236,37 L274,34" fill="none" stroke="#141413" stroke-width="2.25" stroke-linejoin="round" stroke-linecap="round"/>
-              <path d="M8,40 L46,36 L84,32 L122,28 L160,24 L198,21 L236,18 L274,15" fill="none" stroke="#166534" stroke-width="2.25" stroke-linejoin="round" stroke-linecap="round"/>
-              <circle cx="274" cy="34" r="3" fill="#141413"/>
-              <circle cx="274" cy="15" r="3" fill="#166534"/>
+            <svg class="chart" viewBox="0 0 280 86" role="img" aria-label="Пример двух кривых доходности за шесть месяцев: консервативный XIRR 24,6 процента и с Recovery Rate 28,9 процента">
+              <line x1="8" y1="12" x2="214" y2="12" stroke="#e4e3dc" stroke-dasharray="3 4"/>
+              <line x1="8" y1="27.47" x2="214" y2="27.47" stroke="#e4e3dc" stroke-dasharray="3 4"/>
+              <line x1="8" y1="42.93" x2="214" y2="42.93" stroke="#e4e3dc" stroke-dasharray="3 4"/>
+              <line x1="8" y1="58.4" x2="214" y2="58.4" stroke="#e4e3dc" stroke-dasharray="3 4"/>
+              <path d="M8.0,39.07 C14.9,39.97 35.5,41.13 49.2,44.48 C62.9,47.83 76.7,57.11 90.4,59.17 C104.1,61.24 117.9,57.50 131.6,56.85 C145.3,56.21 159.1,55.82 172.8,55.31 C186.5,54.79 207.1,54.02 214.0,53.76" fill="none" stroke="#141413" stroke-width="2.25" stroke-linejoin="round" stroke-linecap="round"/>
+              <path d="M8.0,27.47 C14.9,26.95 35.5,24.12 49.2,24.37 C62.9,24.63 76.7,29.14 90.4,29.01 C104.1,28.88 117.9,24.76 131.6,23.60 C145.3,22.44 159.1,22.57 172.8,22.05 C186.5,21.54 207.1,20.76 214.0,20.51" fill="none" stroke="#166534" stroke-width="2.25" stroke-linejoin="round" stroke-linecap="round"/>
+              <circle cx="214" cy="53.76" r="3" fill="#141413"/>
+              <circle cx="214" cy="20.51" r="3" fill="#166534"/>
+              <text x="220" y="57.5" fill="#141413" font-size="10" font-weight="700">24,6%</text>
+              <text x="220" y="24" fill="#166534" font-size="10" font-weight="700">28,9%</text>
             </svg>
             <div class="chart-caption">
               <span>Консервативный 24,6%</span>
@@ -1183,25 +1263,50 @@
                 <rect x="190" y="8" width="90" height="12" fill="#a8a69e"/>
               </g>
             </svg>
-            <div class="chart-caption">
-              <span>Топ-1 · 38%</span>
+            <div class="source-mix-legend">
+              <span><span class="mix-dot" style="background:#141413"></span>#1 · 38%</span>
+              <span><span class="mix-dot" style="background:#166534"></span>#2 · 30%</span>
+              <span><span class="mix-dot" style="background:#a8a69e"></span>Остальные · 32%</span>
+            </div>
+            <div class="chart-caption" style="justify-content: flex-end;">
               <span class="badge badge-amber">Рейтинг C ниже цели</span>
             </div>
           </div>
 
           <div class="anatomy-block wide">
             <div class="anatomy-block-head"><span class="pin">3</span> Календарь платежей и прогноз поступлений (3 мес)</div>
-            <svg class="chart" viewBox="0 0 300 108" role="img" aria-label="Пример столбцов поступлений: январь 5100, февраль 4850, март 4250 BYN">
-              <line x1="16" y1="86" x2="284" y2="86" stroke="#e4e3dc"/>
-              <rect x="26" y="26" width="48" height="60" rx="6" fill="#141413"/>
-              <rect x="126" y="29" width="48" height="57" rx="6" fill="#141413" opacity="0.78"/>
-              <rect x="226" y="36" width="48" height="50" rx="6" fill="#166534"/>
-              <text x="50" y="18" text-anchor="middle" fill="#141413" font-size="12" font-weight="700">5 100</text>
-              <text x="150" y="21" text-anchor="middle" fill="#141413" font-size="12" font-weight="700">4 850</text>
-              <text x="250" y="28" text-anchor="middle" fill="#166534" font-size="12" font-weight="700">4 250</text>
+            <svg class="chart" viewBox="0 0 560 135" role="img" aria-label="Пример составных столбцов поступлений: январь 5100, февраль 4850, март 4250 BYN, тело и проценты">
+              <defs>
+                <clipPath id="inflow-jan"><rect x="66.3" y="28" width="54" height="80" rx="6"/></clipPath>
+                <clipPath id="inflow-feb"><rect x="253" y="31.92" width="54" height="76.08" rx="6"/></clipPath>
+                <clipPath id="inflow-mar"><rect x="439.7" y="41.33" width="54" height="66.67" rx="6"/></clipPath>
+              </defs>
+              <line x1="36" y1="108" x2="524" y2="108" stroke="#e4e3dc"/>
+              <g clip-path="url(#inflow-jan)">
+                <rect x="66.3" y="46.82" width="54" height="61.18" fill="#141413"/>
+                <rect x="66.3" y="28" width="54" height="18.82" fill="#166534"/>
+              </g>
+              <g clip-path="url(#inflow-feb)">
+                <rect x="253" y="49.18" width="54" height="58.82" fill="#141413"/>
+                <rect x="253" y="31.92" width="54" height="17.25" fill="#166534"/>
+              </g>
+              <g clip-path="url(#inflow-mar)">
+                <rect x="439.7" y="56.24" width="54" height="51.76" fill="#141413"/>
+                <rect x="439.7" y="41.33" width="54" height="14.90" fill="#166534"/>
+              </g>
+              <text x="93.3" y="20" text-anchor="middle" fill="#141413" font-size="12" font-weight="700">5 100</text>
+              <text x="280" y="24" text-anchor="middle" fill="#141413" font-size="12" font-weight="700">4 850</text>
+              <text x="466.7" y="33" text-anchor="middle" fill="#141413" font-size="12" font-weight="700">4 250</text>
             </svg>
             <div class="chart-axis chart-axis-3">
               <span>Январь</span><span>Февраль</span><span>Март · под реинвест</span>
+            </div>
+            <div class="chart-caption">
+              <div class="chart-legend">
+                <span><span class="legend-swatch box" style="background:#141413"></span>Тело</span>
+                <span><span class="legend-swatch box" style="background:#166534"></span>Проценты и пеня</span>
+              </div>
+              <span>Итого за 3 мес: +14 200 BYN</span>
             </div>
           </div>
 
@@ -1276,7 +1381,7 @@
   </section>
 
   <!-- Screen 4: Scope, Pricing & Comparison -->
-  <section id="pricing">
+  <section id="scope">
     <div class="container">
       <!-- 4.1 Scope -->
       <h2>Честный план: что входит в первую версию, а что сделаем дальше</h2>
@@ -1316,7 +1421,7 @@
       </div>
 
       <!-- 4.2 Pricing -->
-      <h2>Тарифы под размер вашего портфеля</h2>
+      <h2 id="pricing">Тарифы под размер вашего портфеля</h2>
       <p class="section-sub">14 дней бесплатно без привязки карты. Первым участникам скидка 50% на первые 3 месяца после триала.</p>
 
       <div class="pricing-grid">
