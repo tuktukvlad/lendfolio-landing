@@ -1,4 +1,12 @@
-import { PROFILES, calculatePortfolio, planDiversification } from "./calc-model.js";
+import {
+  MARKET,
+  PORTFOLIO_ASSUMPTIONS,
+  PROFILES,
+  RISK,
+  calculatePortfolio,
+  contractBounds,
+  planDiversification
+} from "./calc-model.js";
 import { reachGoal } from "./site.js";
 
 const MODES = Object.freeze({ budget: "budget", portfolio: "portfolio" });
@@ -9,7 +17,7 @@ const COPY_FEEDBACK_MS = 2000;
 const CTA_COPY = Object.freeze({
   [MODES.budget]: {
     title: "Инвестируйте в займы по плану, а не на удачу",
-    button: "Видеть реальные цифры в LendFolio"
+    button: "Запустить стратегию в LendFolio"
   },
   [MODES.portfolio]: {
     title: "Хватит гадать по средним цифрам: посмотрите реальную картину своего портфеля",
@@ -29,6 +37,10 @@ function sign(value) {
 
 function money(value) {
   return (value < 0 ? MINUS : "") + moneyFormat.format(Math.round(Math.abs(value)));
+}
+
+function approxMoney(value) {
+  return (value < 0 ? "" : "~") + money(value);
 }
 
 function signedMoney(value) {
@@ -51,6 +63,19 @@ function wholePercent(share) {
   return String(Math.round(share * 100));
 }
 
+function riskBadgeClass(risk) {
+  switch (risk) {
+    case RISK.high:
+      return "badge-red";
+    case RISK.moderate:
+      return "badge-amber";
+    case RISK.low:
+      return "badge-green";
+    default:
+      throw new Error("Unknown risk level: " + risk);
+  }
+}
+
 const form = document.getElementById("calc-form");
 const tabs = Array.from(document.querySelectorAll('[role="tab"][data-mode]'));
 const modeOnly = Array.from(document.querySelectorAll("[data-mode-only]"));
@@ -59,6 +84,9 @@ const outputs = Object.fromEntries(
 );
 const values = Object.fromEntries(
   Array.from(document.querySelectorAll("[data-value]"), (el) => [el.dataset.value, el])
+);
+const scales = Object.fromEntries(
+  Array.from(document.querySelectorAll("[data-scale]"), (el) => [el.dataset.scale, el])
 );
 const compareRows = Object.fromEntries(
   Array.from(document.querySelectorAll("[data-scenario]"), (el) => [el.dataset.scenario, el])
@@ -78,6 +106,33 @@ function setText(key, text) {
   outputs[key].textContent = text;
 }
 
+/** Renders text parts; parts wrapped with strong() are emphasised in bold. */
+function strong(text) {
+  return { strong: text };
+}
+
+function setRich(key, parts) {
+  outputs[key].replaceChildren(
+    ...parts.map((part) => {
+      if (typeof part === "string") {
+        return part;
+      }
+      const el = document.createElement("strong");
+      el.textContent = part.strong;
+      return el;
+    })
+  );
+}
+
+function syncContractBounds() {
+  const { portfolio, contracts } = form.elements;
+  const bounds = contractBounds(Number(portfolio.value), Number(contracts.dataset.sliderMax));
+  contracts.min = String(bounds.min);
+  contracts.max = String(bounds.max);
+  scales.contractsMin.textContent = String(bounds.min);
+  scales.contractsMax.textContent = String(bounds.max);
+}
+
 function readInputs() {
   const fields = form.elements;
   return {
@@ -85,6 +140,7 @@ function readInputs() {
     profile: PROFILES[fields.profile.value],
     portfolio: Number(fields.portfolio.value),
     contracts: Number(fields.contracts.value),
+    termDays: Number(fields.termDays.value),
     dailyRate: Number(fields.rate.value) / 100,
     problemShare: Number(fields.problemShare.value) / 100,
     reinvestOn: fields.reinvest.checked
@@ -97,21 +153,20 @@ function buildScenario(inputs) {
       return {
         mode,
         inputs,
-        plan: planDiversification(inputs.budget, inputs.profile),
-        result: calculatePortfolio({
-          principal: inputs.budget,
-          dailyRate: inputs.profile.dailyRate,
-          problemShare: inputs.profile.problemShare
-        })
+        plan: planDiversification(inputs.budget, inputs.profile.avgCheck),
+        result: calculatePortfolio({ principal: inputs.budget, ...inputs.profile })
       };
     case MODES.portfolio:
       return {
         mode,
         inputs,
+        plan: { loans: inputs.contracts, check: Math.round(inputs.portfolio / inputs.contracts) },
         result: calculatePortfolio({
           principal: inputs.portfolio,
           dailyRate: inputs.dailyRate,
-          problemShare: inputs.problemShare
+          termDays: inputs.termDays,
+          problemShare: inputs.problemShare,
+          ...PORTFOLIO_ASSUMPTIONS
         })
       };
     default:
@@ -119,18 +174,19 @@ function buildScenario(inputs) {
   }
 }
 
-function approxMoney(value) {
-  return (value < 0 ? "" : "~") + money(value);
-}
-
 function scenarioLine({ amount, rate }) {
   return approxMoney(amount) + " BYN (" + percent(rate) + "%)";
+}
+
+function singleDefault(loans) {
+  return MINUS + percent(1 / loans) + "%";
 }
 
 function renderValues(inputs) {
   values.budget.textContent = money(inputs.budget) + " BYN";
   values.portfolio.textContent = money(inputs.portfolio) + " BYN";
   values.contracts.textContent = String(inputs.contracts);
+  values.termDays.textContent = inputs.termDays + " дн.";
   values.rate.textContent = dailyRate(inputs.dailyRate) + "%";
   values.problemShare.textContent = wholePercent(inputs.problemShare) + "%";
 }
@@ -160,15 +216,36 @@ function renderSummary({ result, inputs }) {
 }
 
 function renderBudget({ result, inputs, plan }) {
+  const { profile } = inputs;
   const budget = money(inputs.budget);
 
-  setText("strategyTitle", "Стартовая стратегия под бюджет " + budget + " BYN");
-  setText("split", "~" + plan.loans + " активных займов по " + money(plan.check) + " BYN");
-  setText("categories", inputs.profile.categories + " · средний цикл 24 дня");
+  outputs.risk.className = "badge calc-risk " + riskBadgeClass(profile.risk);
+  setText("risk", profile.riskLabel);
+  setRich("turnover", [
+    "Оборачиваемость капитала: ",
+    strong(percentFormat.format(result.turnovers) + " оборота/год"),
+    " · средний оборот ",
+    strong(Math.round(result.effectiveTermDays) + " дн."),
+    " с учётом заморозки проблемных в судах и ОПИ"
+  ]);
+
   setText(
-    "economics",
-    "ставка " + dailyRate(result.dailyRate) + "%/день, проблемные " + wholePercent(result.problemShare) +
-      "%, комиссия 5% и налог 13% (~" + money(result.feesAndTaxPerYear) + " BYN/год)"
+    "strategyTitle",
+    profile.isSystem ? "Стартовая стратегия под бюджет " + budget + " BYN" : "Без системы на бюджете " + budget + " BYN — лотерея"
+  );
+  setText("split", "~" + plan.loans + " активных займов по ~" + money(plan.check) + " BYN");
+  setText(
+    "splitHint",
+    "Потолок " + MARKET.maxActiveLoans + " договоров, 1 невозврат = " + singleDefault(plan.loans) + " портфеля"
+  );
+  setText(
+    "issue",
+    "средний срок " + result.termDays + " дн. · ставка " + dailyRate(result.dailyRate) + "%/день · заёмщик: " + profile.borrower
+  );
+  setText(
+    "frozenTurnover",
+    wholePercent(result.problemShare) + "% портфеля (~" + money(result.problemPrincipal) +
+      " BYN) в просрочках/ОПИ · средний оборот " + Math.round(result.effectiveTermDays) + " дн."
   );
 
   const effect = "без реинвеста " + scenarioLine(result.simple);
@@ -187,30 +264,52 @@ function renderBudget({ result, inputs, plan }) {
   );
 }
 
-function renderPortfolio({ result, inputs }) {
-  const problemShare = wholePercent(result.problemShare);
+function renderPortfolio({ result, plan }) {
+  const fee = "~" + money(result.feePerYear) + " BYN";
+  const tax = "~" + money(result.taxPerYear) + " BYN";
+  const problemShare = wholePercent(result.problemShare) + "%";
 
-  setText(
-    "portfolioMeta",
-    "Средний договор ~" + money(inputs.portfolio / inputs.contracts) + " BYN: один невозврат — это " +
-      percent(1 / inputs.contracts) + "% портфеля."
-  );
-  setText(
-    "insightShowcase",
-    "Один успешный займ под " + dailyRate(result.dailyRate) + "%/день на 24 дня даёт +" + percent(result.cycleGrossRate) +
-      "% брутто и около " + signedPercent(result.singleLoanNetRate) + "% после комиссии и налога. На портфеле с " +
-      problemShare + "% проблемных реальный итог цикла составляет " + signedPercent(result.netCycleRate) + "%."
-  );
-  setText(
-    "insightFees",
-    "Комиссия 5% берётся со всей суммы возврата (тело + проценты), а не только с дохода. Вместе с налогом 13% с брутто-процентов они забирают около " +
-      money(result.feesAndTaxPerYear) + " BYN за год."
-  );
-  setText(
-    "insightFrozen",
-    "При " + problemShare + "% проблемных около " + money(result.problemPrincipal) +
-      " BYN зависают в претензиях, судах и ОПИ и тормозят оборот. Чтобы один дефолт не ломал доходность, нужна система на 50–100 договоров с постоянным реинвестом."
-  );
+  setText("feeYear", fee);
+  setText("taxYear", tax);
+  setRich("frozen", [strong("~" + money(result.problemPrincipal) + " BYN"), " (", strong(problemShare), " портфеля)"]);
+
+  setRich("insightShowcase", [
+    "Один успешный займ под ",
+    strong(dailyRate(result.dailyRate) + "%/день"),
+    " на ",
+    strong(result.termDays + " дн."),
+    " даёт ",
+    strong("+" + percent(result.cycleGrossRate) + "%"),
+    " брутто (",
+    strong(signedPercent(result.singleLoanNetRate) + "%"),
+    " на руки). На портфеле с ",
+    strong(problemShare),
+    " проблемных реальный итог цикла — ",
+    strong(signedPercent(result.netCycleRate) + "%"),
+    "."
+  ]);
+  setRich("insightFees", [
+    "Комиссия ",
+    strong("5%"),
+    " берётся со всего возврата (тело + проценты), налог ",
+    strong("13%"),
+    " — со всех начисленных процентов и пени. За год это ",
+    strong(fee),
+    " комиссии и ",
+    strong(tax),
+    " налога (итого ",
+    strong("~" + money(result.feePerYear + result.taxPerYear) + " BYN"),
+    ")."
+  ]);
+  setRich("insightFrozen", [
+    "Около ",
+    strong(money(result.problemPrincipal) + " BYN"),
+    " постоянно лежат в претензиях и ОПИ и тормозят оборот. При ",
+    strong(String(plan.loans)),
+    " договорах один невозврат бьёт на ",
+    strong(singleDefault(plan.loans)),
+    " портфеля."
+  ]);
 }
 
 function renderMode() {
@@ -230,6 +329,7 @@ function renderMode() {
 }
 
 function render() {
+  syncContractBounds();
   const inputs = readInputs();
   const scenario = buildScenario(inputs);
 
@@ -266,16 +366,16 @@ function buildShareText({ mode: scenarioMode, result, inputs, plan }) {
   switch (scenarioMode) {
     case MODES.budget:
       return [
-        "Стратегия P2P: бюджет " + money(inputs.budget) + " BYN, профиль «" + inputs.profile.label + "», ~" +
-          plan.loans + " займов по " + money(plan.check) + " BYN.",
+        inputs.profile.label + " на бюджете " + money(inputs.budget) + " BYN: ~" + plan.loans + " займов по ~" +
+          money(plan.check) + " BYN, " + result.termDays + " дн., " + dailyRate(result.dailyRate) + "%/день.",
         yearLine,
-        "Учтены проблемные " + wholePercent(result.problemShare) + "%, комиссия 5% со всего возврата и налог 13%.",
+        "Учтены " + wholePercent(result.problemShare) + "% проблемных, комиссия 5%, налог 13% и потолки РБ по процентам и пене.",
         "Посчитать свой вариант: " + shareUrl()
       ].join("\n");
     case MODES.portfolio:
       return [
-        "Мой P2P-портфель: " + money(inputs.portfolio) + " BYN, ставка " + dailyRate(result.dailyRate) +
-          "%/день, проблемных " + wholePercent(result.problemShare) + "%.",
+        "P2P-портфель " + money(inputs.portfolio) + " BYN: " + dailyRate(result.dailyRate) + "%/день, " + result.termDays +
+          " дн., проблемных " + wholePercent(result.problemShare) + "%.",
         "Реальный итог цикла " + signedPercent(result.netCycleRate) + "% вместо +" + percent(result.cycleGrossRate) + "% по витрине.",
         yearLine,
         "Проверить свой портфель: " + shareUrl()

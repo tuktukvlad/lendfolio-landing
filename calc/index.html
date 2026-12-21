@@ -78,19 +78,19 @@
             </label>
 
             <fieldset class="calc-field">
-              <legend class="calc-legend">Профиль стратегии</legend>
+              <legend class="calc-legend">Подход / стратегия</legend>
               <div class="calc-profiles">
-                <label class="calc-chip">
+                <label class="calc-chip calc-chip-risk-high">
+                  <input type="radio" name="profile" value="lottery" />
+                  <span><strong>Без системы (лотерея)</strong><small>2,5%/день · 20 дн. · 60% проблемных</small></span>
+                </label>
+                <label class="calc-chip calc-chip-risk-low">
                   <input type="radio" name="profile" value="cautious" />
-                  <span><strong>Осторожный</strong><small>1,5%/день · проблемные 30%</small></span>
+                  <span><strong>Осторожная стратегия</strong><small>0,6%/день · 35 дн. · 22% проблемных</small></span>
                 </label>
-                <label class="calc-chip">
+                <label class="calc-chip calc-chip-risk-moderate">
                   <input type="radio" name="profile" value="balanced" checked />
-                  <span><strong>Сбалансированный</strong><small>1,8%/день · проблемные 38%</small></span>
-                </label>
-                <label class="calc-chip">
-                  <input type="radio" name="profile" value="stress" />
-                  <span><strong>Без отбора (стресс-сценарий)</strong><small>2,0%/день · проблемные 55%</small></span>
+                  <span><strong>Сбалансированная стратегия</strong><small>1,2%/день · 30 дн. · 35% проблемных</small></span>
                 </label>
               </div>
             </fieldset>
@@ -104,17 +104,22 @@
             </label>
             <label class="calc-field">
               <span class="calc-field-head"><span>Активных договоров</span><output data-value="contracts"></output></span>
-              <input type="range" name="contracts" min="1" max="150" step="1" value="40" />
-              <span class="calc-field-scale"><span>1</span><span>150</span></span>
+              <input type="range" name="contracts" min="1" max="150" step="1" value="40" data-slider-max="150" />
+              <span class="calc-field-scale"><span data-scale="contractsMin">1</span><span data-scale="contractsMax">150</span></span>
+            </label>
+            <label class="calc-field">
+              <span class="calc-field-head"><span>Средний срок займа (дней)</span><output data-value="termDays"></output></span>
+              <input type="range" name="termDays" min="14" max="60" step="1" value="30" />
+              <span class="calc-field-scale"><span>14</span><span>60</span></span>
             </label>
             <label class="calc-field">
               <span class="calc-field-head"><span>Средняя ставка (% в день)</span><output data-value="rate"></output></span>
-              <input type="range" name="rate" min="1.5" max="2.8" step="0.05" value="1.8" />
-              <span class="calc-field-scale"><span>1,5%</span><span>2,8%</span></span>
+              <input type="range" name="rate" min="0.5" max="2.8" step="0.05" value="1.2" />
+              <span class="calc-field-scale"><span>0,5%</span><span>2,8%</span></span>
             </label>
             <label class="calc-field">
               <span class="calc-field-head"><span>Доля проблемных (претензия / суд / ОПИ)</span><output data-value="problemShare"></output></span>
-              <input type="range" name="problemShare" min="10" max="60" step="1" value="38" />
+              <input type="range" name="problemShare" min="10" max="60" step="1" value="35" />
               <span class="calc-field-scale"><span>10%</span><span>60%</span></span>
             </label>
           </div>
@@ -125,7 +130,7 @@
             <span>Постоянный реинвест</span>
           </label>
 
-          <p class="calc-note">В расчёте заложены базовые параметры РБ: комиссия сервиса 5% со всей суммы возврата, налог 13% с брутто-процентов и возврат проблемных 80%.</p>
+          <p class="calc-note">В расчёте заложены базовые параметры РБ: чек 200–1 500 BYN, комиссия сервиса 5% со всей суммы возврата, налог 13% с процентов и пени, возврат проблемных 80% с учётом законных потолков РБ (проценты до 50% и пеня до 50% от тела займа).</p>
         </form>
 
         <div class="calc-result" id="calc-result">
@@ -134,8 +139,16 @@
             <div class="calc-kpi-row">
               <span class="calc-kpi-value" data-out="kpiRate"></span>
               <span class="calc-kpi-unit">годовых</span>
+              <span class="badge calc-risk" data-out="risk" data-mode-only="budget"></span>
             </div>
             <span class="calc-kpi-sub" data-out="kpiAmount"></span>
+            <p class="calc-turnover" data-out="turnover" data-mode-only="budget"></p>
+
+            <ul class="calc-breakdown" data-mode-only="portfolio" hidden>
+              <li><span>Комиссия сервиса 5% за год</span><strong data-out="feeYear"></strong></li>
+              <li><span>Подоходный налог 13% за год</span><strong data-out="taxYear"></strong></li>
+              <li><span>Зависло в просрочках и ОПИ</span><span data-out="frozen"></span></li>
+            </ul>
 
             <div class="calc-compare">
               <div class="calc-compare-row" data-scenario="simple">
@@ -149,18 +162,17 @@
             </div>
 
             <p class="calc-warning" data-out="warning" hidden>При такой доле просрочек каждый цикл работает в минус, и постоянный реинвест не увеличивает капитал.</p>
-            <p class="calc-meta" data-out="portfolioMeta" data-mode-only="portfolio" hidden></p>
           </div>
 
           <div class="calc-card" data-mode-only="budget">
             <h3 data-out="strategyTitle"></h3>
             <dl class="calc-strategy">
               <div>
-                <dt>Дробление риска</dt>
-                <dd><span data-out="split"></span><span class="calc-strategy-hint">Цель системы: двигаться к 50–100 договорам, чтобы один невозврат составлял 1–2% портфеля, а не съедал весь доход.</span></dd>
+                <dt>Дробление бюджета</dt>
+                <dd><span data-out="split"></span><span class="calc-strategy-hint" data-out="splitHint"></span></dd>
               </div>
-              <div><dt>Категории и сроки</dt><dd data-out="categories"></dd></div>
-              <div><dt>Экономика цикла</dt><dd data-out="economics"></dd></div>
+              <div><dt>Параметры выдачи</dt><dd data-out="issue"></dd></div>
+              <div><dt>Зависшие деньги и оборот</dt><dd data-out="frozenTurnover"></dd></div>
               <div><dt>Эффект системы за 12 мес.</dt><dd data-out="effect"></dd></div>
             </dl>
             <p class="calc-insight" data-out="budgetInsight"></p>
@@ -168,9 +180,9 @@
 
           <div class="calc-card" data-mode-only="portfolio" hidden>
             <ol class="calc-insights">
-              <li><div><strong>Витрина одного займа vs реальный портфель.</strong><span data-out="insightShowcase"></span></div></li>
-              <li><div><strong>Комиссия со всего возврата и налог 13% в деньгах.</strong><span data-out="insightFees"></span></div></li>
-              <li><div><strong>Замороженный капитал и масштаб системы.</strong><span data-out="insightFrozen"></span></div></li>
+              <li><div><strong>Витрина одного займа против реального портфеля.</strong><span data-out="insightShowcase"></span></div></li>
+              <li><div><strong>Сколько уходит в комиссию и налог.</strong><span data-out="insightFees"></span></div></li>
+              <li><div><strong>Зависший капитал и дробление.</strong><span data-out="insightFrozen"></span></div></li>
             </ol>
           </div>
 
@@ -181,10 +193,11 @@
             <p>LendFolio помогает подобрать стратегию под любой бюджет, держать дисциплину на каждом цикле реинвеста и видеть точные цифры по каждому договору: реальный XIRR, замороженные суммы в ОПИ и налог 13% за год.</p>
             <div class="calc-cta-row">
               <a class="btn btn-primary btn-lg" data-cta href="https://tally.so/r/2jkYLM?source=calc&amp;mode=budget" target="_blank" rel="noopener"></a>
-              <button type="button" class="btn btn-secondary btn-lg" data-copy>Скопировать расчёт</button>
+              <button type="button" class="btn btn-secondary btn-lg calc-copy" data-copy>Скопировать расчёт</button>
             </div>
             <p class="calc-cta-note">14 дней бесплатно без карты. Для участников анкеты скидка 50% на первые 3 месяца после запуска.</p>
           </div>
+          <a href="../#how-it-works" class="calc-more">Как устроен LendFolio →</a>
         </div>
       </div>
 

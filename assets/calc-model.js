@@ -1,61 +1,83 @@
 export const MARKET = Object.freeze({
   serviceFee: 0.05,
   incomeTax: 0.13,
-  termDays: 24,
-  problemRecovery: 0.8,
+  maxInterestShare: 0.5,
+  maxPenaltyShare: 0.5,
+  penaltyShare: 0.45,
   okFreezeDays: 10,
-  problemFreezeDays: 150
+  checkMin: 200,
+  checkMax: 1500,
+  maxActiveLoans: 100
 });
 
+export const PORTFOLIO_ASSUMPTIONS = Object.freeze({
+  problemRecovery: 0.8,
+  problemFreezeDays: 180
+});
+
+export const RISK = Object.freeze({ high: "high", moderate: "moderate", low: "low" });
+
 export const PROFILES = Object.freeze({
+  lottery: Object.freeze({
+    label: "Без системы (лотерея)",
+    isSystem: false,
+    borrower: "без отбора",
+    risk: RISK.high,
+    riskLabel: "Высокий риск · 60% проблемных (лотерея)",
+    dailyRate: 0.025,
+    termDays: 20,
+    problemShare: 0.6,
+    problemRecovery: 0.65,
+    problemFreezeDays: 330,
+    avgCheck: 1000
+  }),
   cautious: Object.freeze({
-    label: "Осторожный",
-    categories: "Только проверенные заёмщики",
-    dailyRate: 0.015,
-    problemShare: 0.3,
-    checkMin: 150,
-    checkMax: 250,
-    targetLoans: 80
+    label: "Осторожная стратегия",
+    isSystem: true,
+    borrower: "надёжный с историей",
+    risk: RISK.low,
+    riskLabel: "Низкий риск · 22% проблемных",
+    dailyRate: 0.006,
+    termDays: 35,
+    problemShare: 0.22,
+    problemRecovery: 0.85,
+    problemFreezeDays: 180,
+    avgCheck: 300
   }),
   balanced: Object.freeze({
-    label: "Сбалансированный",
-    categories: "Смешанные категории риска",
-    dailyRate: 0.018,
-    problemShare: 0.38,
-    checkMin: 100,
-    checkMax: 200,
-    targetLoans: 100
-  }),
-  stress: Object.freeze({
-    label: "Без отбора (стресс-сценарий)",
-    categories: "Выдачи без отбора заёмщиков",
-    dailyRate: 0.02,
-    problemShare: 0.55,
-    checkMin: 100,
-    checkMax: 200,
-    targetLoans: 100
+    label: "Сбалансированная стратегия",
+    isSystem: true,
+    borrower: "средний рейтинг с проверкой",
+    risk: RISK.moderate,
+    riskLabel: "Умеренный риск · 35% проблемных",
+    dailyRate: 0.012,
+    termDays: 30,
+    problemShare: 0.35,
+    problemRecovery: 0.8,
+    problemFreezeDays: 180,
+    avgCheck: 600
   })
 });
 
-function clamp(value, min, max) {
-  return Math.min(Math.max(value, min), max);
-}
-
 /**
- * Yearly economics of a P2P portfolio under the RB market assumptions in MARKET.
- * `reinvest` is null when a cycle loses money: compounding a loss does not grow capital.
+ * Yearly economics of a P2P portfolio under RB rules: interest and penalty are each capped
+ * at 50% of the loan body. `reinvest` is null when a cycle loses money.
  */
-export function calculatePortfolio({ principal, dailyRate, problemShare }) {
-  const { serviceFee, incomeTax, termDays, problemRecovery, okFreezeDays, problemFreezeDays } = MARKET;
+export function calculatePortfolio({ principal, dailyRate, termDays, problemShare, problemRecovery, problemFreezeDays }) {
+  const { serviceFee, incomeTax, maxInterestShare, maxPenaltyShare, penaltyShare, okFreezeDays } = MARKET;
 
-  const cycleGrossRate = dailyRate * termDays;
+  const cycleGrossRate = Math.min(maxInterestShare, dailyRate * termDays);
+  const overdueGrossRate = Math.min(maxInterestShare + maxPenaltyShare, cycleGrossRate + Math.min(maxPenaltyShare, penaltyShare));
+
   const okPrincipal = principal * (1 - problemShare);
-  const problemPrincipal = principal * problemShare;
-  const grossInterest = okPrincipal * cycleGrossRate;
-  const fee = serviceFee * (okPrincipal + grossInterest);
+  const recoveredPrincipal = principal * problemShare * problemRecovery;
+  const lostPrincipal = principal * problemShare * (1 - problemRecovery);
+  const okInterest = okPrincipal * cycleGrossRate;
+  const overdueInterest = recoveredPrincipal * overdueGrossRate;
+  const grossInterest = okInterest + overdueInterest;
+  const fee = serviceFee * (okPrincipal + okInterest + recoveredPrincipal + overdueInterest);
   const tax = grossInterest * incomeTax;
-  const loss = problemPrincipal * (1 - problemRecovery);
-  const netCycle = grossInterest - fee - tax - loss;
+  const netCycle = grossInterest - fee - tax - lostPrincipal;
   const netCycleRate = netCycle / principal;
 
   const effectiveTermDays =
@@ -74,21 +96,31 @@ export function calculatePortfolio({ principal, dailyRate, problemShare }) {
   return {
     principal,
     dailyRate,
+    termDays,
     problemShare,
     cycleGrossRate,
     singleLoanNetRate: cycleGrossRate - serviceFee * (1 + cycleGrossRate) - incomeTax * cycleGrossRate,
-    problemPrincipal,
+    problemPrincipal: Math.round(principal * problemShare),
     netCycleRate,
+    effectiveTermDays,
     turnovers,
-    feesAndTaxPerYear: (fee + tax) * turnovers,
+    feePerYear: fee * turnovers,
+    taxPerYear: tax * turnovers,
     simple,
     reinvest
   };
 }
 
-/** Splits a budget into equal loans, keeping the check inside the profile range. */
-export function planDiversification(budget, profile) {
-  const check = clamp(budget / profile.targetLoans, profile.checkMin, profile.checkMax);
-  const loans = Math.max(1, Math.floor(budget / check));
-  return { loans, check: budget / loans };
+/** Splits a budget into at most 100 loans; above that only the average check grows. */
+export function planDiversification(budget, avgCheck) {
+  const loans = Math.min(MARKET.maxActiveLoans, Math.max(1, Math.round(budget / avgCheck)));
+  return { loans, check: Math.round(budget / loans) };
+}
+
+/** Contract counts that keep the average check within the 200–1 500 BYN range. */
+export function contractBounds(principal, sliderMax) {
+  return {
+    min: Math.max(1, Math.ceil(principal / MARKET.checkMax)),
+    max: Math.max(1, Math.min(sliderMax, Math.floor(principal / MARKET.checkMin)))
+  };
 }

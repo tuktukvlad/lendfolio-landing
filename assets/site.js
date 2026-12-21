@@ -8,14 +8,20 @@ export function reachGoal(goal, params) {
   }
 }
 
+function pageUtmParams() {
+  return Object.fromEntries(
+    Array.from(new URLSearchParams(location.search)).filter(([key]) => key.startsWith("utm_"))
+  );
+}
+
 function openTallyPopup(event) {
   const link = event.target.closest(TALLY_LINK_SELECTOR);
   if (!link) {
     return;
   }
 
-  // Every query param of the link (source, plan, mode) is forwarded to Tally as a hidden field.
-  const hiddenFields = Object.fromEntries(new URL(link.href).searchParams);
+  // Page UTM tags plus every query param of the link (source, plan, mode) become Tally hidden fields.
+  const hiddenFields = { ...pageUtmParams(), ...Object.fromEntries(new URL(link.href).searchParams) };
 
   reachGoal("tally_open", hiddenFields);
   if (hiddenFields.plan) {
