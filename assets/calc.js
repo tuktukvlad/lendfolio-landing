@@ -114,10 +114,12 @@ const bars = Object.fromEntries(
 );
 const ctaLink = document.querySelector("[data-cta]");
 const copyButton = document.querySelector("[data-copy]");
+const copyButtonLabel = copyButton.textContent;
 const mobileSummary = document.querySelector("[data-mobile-summary]");
 
 let mode = new URLSearchParams(location.search).get("mode") === MODES.portfolio ? MODES.portfolio : MODES.budget;
 let hasInteracted = false;
+let copyFeedbackTimer;
 let lastScenario = null;
 
 function setText(key, text) {
@@ -452,7 +454,6 @@ async function writeClipboard(text) {
 }
 
 async function copyCalculation() {
-  const label = copyButton.textContent;
   try {
     await writeClipboard(buildShareText(lastScenario));
     copyButton.textContent = "Скопировано ✓";
@@ -460,8 +461,9 @@ async function copyCalculation() {
   } catch (error) {
     copyButton.textContent = "Не удалось скопировать";
   }
-  setTimeout(() => {
-    copyButton.textContent = label;
+  clearTimeout(copyFeedbackTimer);
+  copyFeedbackTimer = setTimeout(() => {
+    copyButton.textContent = copyButtonLabel;
   }, COPY_FEEDBACK_MS);
 }
 
