@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>LendFolio — Единый сервис учёта и аналитики портфеля частных займов</title>
   <meta name="description" content="Договоры с P2P-площадок Беларуси и личные займы в одном независимом кабинете: реальная доходность (XIRR), календарь платежей, контроль взыскания и налоговая сводка." />
+  <link rel="canonical" href="https://lendfolio.app/" />
+  <meta name="theme-color" content="#141413" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="LendFolio" />
   <meta property="og:locale" content="ru_RU" />
@@ -17,9 +19,148 @@
   <meta property="og:image:height" content="630" />
   <meta property="og:image:alt" content="LendFolio: учёт и аналитика портфеля частных займов" />
   <meta name="twitter:card" content="summary_large_image" />
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgZmlsbD0ibm9uZSI+CiAgPHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTUiIGZpbGw9IiMxNDE0MTMiLz4KICA8cGF0aCBkPSJNMTYgMTZIMjQuNVY0MS41SDQwVjQ5SDE2VjE2WiIgZmlsbD0iI0ZBRkFGQSIvPgogIDxwYXRoIGQ9Ik0zMS41IDI4LjVINDUuNVYzNS41SDMxLjVWMjguNVoiIGZpbGw9IiNGQUZBRkEiLz4KICA8cmVjdCB4PSIzMS41IiB5PSIxNiIgd2lkdGg9IjE3LjUiIGhlaWdodD0iNy41IiByeD0iMS41IiBmaWxsPSIjMjJDNTVFIi8+Cjwvc3ZnPg==" />
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+  <link rel="icon" type="image/png" sizes="48x48" href="assets/favicon-48x48.png" />
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32x32.png" />
+  <link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16x16.png" />
   <link rel="alternate icon" href="assets/favicon.ico" />
   <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": "https://lendfolio.app/#organization",
+        "name": "LendFolio",
+        "url": "https://lendfolio.app/",
+        "logo": {
+          "@type": "ImageObject",
+          "url": "https://lendfolio.app/assets/telegram-avatar-512.png",
+          "width": 512,
+          "height": 512
+        },
+        "sameAs": [
+          "https://t.me/+yoT60jmN8UtjNTZi"
+        ]
+      },
+      {
+        "@type": "WebSite",
+        "@id": "https://lendfolio.app/#website",
+        "name": "LendFolio",
+        "url": "https://lendfolio.app/",
+        "inLanguage": "ru",
+        "publisher": {
+          "@id": "https://lendfolio.app/#organization"
+        }
+      },
+      {
+        "@type": "SoftwareApplication",
+        "@id": "https://lendfolio.app/#software",
+        "name": "LendFolio",
+        "url": "https://lendfolio.app/",
+        "applicationCategory": "FinanceApplication",
+        "operatingSystem": "Web",
+        "inLanguage": "ru",
+        "description": "Единый независимый кабинет учёта и аналитики портфеля частных P2P-займов в Беларуси: реальная доходность (XIRR), календарь платежей, контроль взыскания и годовая налоговая сводка.",
+        "image": "https://lendfolio.app/assets/og-image.png",
+        "offers": [
+          {
+            "@type": "Offer",
+            "name": "Старт",
+            "price": "25",
+            "priceCurrency": "BYN",
+            "description": "До 100 договоров. Единый учёт, календарь, уведомления в Telegram и email, базовый XIRR, статусы DPD и взыскания."
+          },
+          {
+            "@type": "Offer",
+            "name": "Портфель",
+            "price": "50",
+            "priceCurrency": "BYN",
+            "description": "До 500 договоров. Два режима XIRR, прогноз поступлений на 3 месяца, годовая налоговая сводка по РБ и шаблоны заявлений в суд."
+          },
+          {
+            "@type": "Offer",
+            "name": "Про",
+            "price": "100",
+            "priceCurrency": "BYN",
+            "description": "Безлимит договоров и истории, API для договоров и событий, приоритетный доступ к будущим AI и MCP."
+          }
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "@id": "https://lendfolio.app/#faq",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Нужны ли логины и пароли от P2P-площадок?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Нет. LendFolio работает как независимый закрытый кабинет: доступы к сторонним сервисам передавать не нужно."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Нужно ли загружать ФИО и паспортные данные заёмщиков?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Нет. В первой версии персональные данные заёмщиков не обязательны: до просрочки вы можете вести договоры по внутреннему или анонимному ID."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "С какими площадками и займами работает сервис?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "С портфелями со всех основных площадок онлайн-заимствований в Беларуси (ЗАЙМись, Fakel, Капуста, MONGO, FinKit) и с частными внеплощадочными займами в одной системе."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Что произойдёт, когда договоров станет больше лимита тарифа?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Все внесённые договоры остаются в аналитике. История, расчёт XIRR и годовая налоговая база сохраняются полностью; мягкое ограничение касается только добавления новых договоров сверх лимита."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Чем реальный XIRR отличается от ставки на площадке?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Номинальная ставка не учитывает просрочки, комиссии операторов (5–5,5%), потолок начисления пени, частичные возвраты и налог 13%. LendFolio считает реальную доходность по фактическим датам и суммам платежей в двух режимах: консервативном и с учётом Recovery Rate."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Подходит ли налоговая сводка для декларации в Беларуси?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Да. Сводка собирает полученные проценты и пени по всем площадкам и договорам за год с учётом правил расчёта налоговой базы в РБ (без вычета комиссии оператора) к сроку подачи декларации до 31 марта. Сводка и шаблоны носят справочный характер и не являются налоговой или юридической консультацией."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Будут ли автоимпорт с площадок, AI и интеграция с агентами?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "В v1 уже входит API для договоров и событий. Автоматическая синхронизация с площадками, 12-месячный сценарный прогноз, обезличенные рыночные бенчмарки, AI-аналитика и MCP запланированы на следующие релизы после запуска v1."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Сколько стоит и когда нужно платить?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Сейчас идёт набор в ранний доступ, платить ничего не нужно. После запуска будет 14 дней бесплатно без привязки карты, а затем для участников раннего доступа действует скидка 50% на первые 3 месяца: 12,5 / 25 / 50 BYN в месяц."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
   <link rel="stylesheet" href="assets/site.css" />
   <style>
     /* Sections */
@@ -865,6 +1006,7 @@
     </div>
   </header>
 
+  <main>
   <!-- Screen 1: Hero -->
   <section class="hero">
     <div class="container">
@@ -1440,6 +1582,7 @@
       </div>
     </div>
   </section>
+  </main>
 
   <footer>
     <div class="container footer-inner">
