@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Страница не найдена — LendFolio</title>
+  <meta name="robots" content="noindex, follow" />
+  <meta name="theme-color" content="#141413" />
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg" />
+  <link rel="icon" type="image/png" sizes="48x48" href="/assets/favicon-48x48.png" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32x32.png" />
+  <link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon-16x16.png" />
+  <link rel="alternate icon" href="/favicon.ico" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png" />
+  <link rel="stylesheet" href="/assets/site.css" />
+  <style>
+    body {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    main {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      padding: 72px 0;
+    }
+
+    .not-found-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 40px 36px;
+      max-width: 640px;
+    }
+
+    .not-found-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 24px;
+    }
+
+    @media (max-width: 640px) {
+      .not-found-card { padding: 28px 20px; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="container nav-inner">
+      <a href="/" class="logo">
+        <span class="logo-mark" style="background:none;width:28px;height:28px;display:inline-flex;">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="28" height="28" fill="none" aria-hidden="true">
+            <rect width="64" height="64" rx="15" fill="#141413"/>
+            <path d="M16 16H24.5V41.5H40V49H16V16Z" fill="#FAFAFA"/>
+            <path d="M31.5 28.5H45.5V35.5H31.5V28.5Z" fill="#FAFAFA"/>
+            <rect x="31.5" y="16" width="17.5" height="7.5" rx="1.5" fill="#22C55E"/>
+          </svg>
+        </span>
+        LendFolio
+      </a>
+      <nav class="nav-links" aria-label="Основная навигация">
+        <a href="/#how-it-works">Как работает</a>
+        <a href="/calc/">Калькулятор</a>
+        <a href="/#pricing">Тарифы</a>
+        <a href="/#faq">Вопросы</a>
+      </nav>
+      <a href="https://tally.so/r/2jkYLM?source=404_header" target="_blank" rel="noopener" class="btn btn-primary">Ранний доступ</a>
+    </div>
+  </header>
+
+  <main>
+    <div class="container">
+      <div class="not-found-card">
+        <span class="eyebrow">Ошибка 404</span>
+        <h1>Страница не найдена</h1>
+        <p class="lead">Возможно, ссылка устарела или в адресе закралась опечатка. Вы можете вернуться на главную страницу LendFolio или перейти сразу к калькулятору доходности P2P.</p>
+        <div class="not-found-actions">
+          <a href="/" class="btn btn-primary btn-lg">На главную</a>
+          <a href="/calc/" class="btn btn-secondary btn-lg">Открыть калькулятор →</a>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <span>© 2026 LendFolio (lendfolio.app)</span>
+      <div class="footer-links">
+        <a href="https://t.me/+yoT60jmN8UtjNTZi" target="_blank" rel="noopener">Telegram-канал</a>
+        <a href="https://tally.so/r/2jkYLM?source=404_footer" target="_blank" rel="noopener">Анкета раннего доступа</a>
+      </div>
+    </div>
+  </footer>
+
+</body>
+</html>
